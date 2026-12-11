@@ -228,6 +228,77 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-dialog form { display: grid; gap: 8px; }
 .dialog-actions { display: flex; gap: 7px; justify-content: end; margin-top: 10px; }
 .device-notice { display: none; }
+.group-choices, .group-member-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.group-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.group-room {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.group-room-header, .group-composer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.group-room-header { justify-content: space-between; }
+.group-room button, .group-composer input, .group-dialog select { min-height: 44px; }
+.group-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 200px;
+  height: clamp(200px, 52dvh, 560px);
+  margin-block: 16px;
+  padding: 12px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--lavender);
+  border-radius: 12px;
+}
+.group-log li {
+  align-self: flex-start;
+  max-inline-size: 90%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.group-log .group-own-message { align-self: flex-end; background: var(--mint); }
+.group-log p { white-space: pre-wrap; }
+.group-composer input { flex: 1 1 11rem; min-width: 0; padding: 6px 10px; }
+.group-members ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
+  gap: 12px;
+  margin-block: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.group-members li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.group-member-actions { justify-content: center; }
+.group-dialog { inline-size: min(100% - 32px, 490px); }
+@media (max-width: 950px) {
+  .group-room { grid-template-columns: minmax(0, 1fr); }
+}
 .daily-quest { display: grid; gap: 10px; margin: 0 0 22px; padding: 17px; border: 1px solid #d9cce2; border-radius: 16px; background: #f2eafa; color: var(--ink); }
 .daily-quest-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .daily-quest-heading h2 { font-size: 1.25rem; }

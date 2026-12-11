@@ -8,6 +8,7 @@ import { interests, readOutfit, scenes, type Avatar, type Profile } from '../../
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
 
 type QueueResult = { status: 'waiting' | 'matched'; roomId?: string }
+type GroupState = { status: 'idle' | 'waiting' | 'matched'; roomId?: string; size?: number; location?: string }
 type DailyQuest = { own: boolean; peer: boolean; complete: boolean; claimed: boolean; reward: number }
 
 export function Lobby() {
@@ -19,6 +20,9 @@ export function Lobby() {
   const [location, setLocation] = useState<string>('cafe')
   const [topics, setTopics] = useState<string[]>([])
   const [joined, setJoined] = useState(0)
+  const [mode, setMode] = useState<'pair' | 'group'>('pair')
+  const [groupSize, setGroupSize] = useState(3)
+  const [groupWaiting, setGroupWaiting] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [dismissMove, setDismissMove] = useState(false)
@@ -104,6 +108,33 @@ export function Lobby() {
   }, [profile, router])
 
   useEffect(() => {
+    if (!profile?.age_confirmed_at || busy) return
+    let active = true
+    let timer: ReturnType<typeof setTimeout>
+    async function pollGroup() {
+      try {
+        const state = await api<GroupState>('group/state')
+        if (!active) return
+        if (state.status === 'matched' && state.roomId) {
+          router.replace('/group/' + state.roomId)
+          return
+        }
+        setGroupWaiting(state.status === 'waiting')
+        if (state.status === 'waiting') {
+          setMode('group')
+          if (state.size && [3, 4, 5].includes(state.size)) setGroupSize(state.size)
+          if (state.location) setLocation(state.location)
+        }
+      } catch {
+        // Keep the last known queue state if the network is temporarily unavailable.
+      }
+      if (active) timer = setTimeout(pollGroup, 2200)
+    }
+    void pollGroup()
+    return () => { active = false; clearTimeout(timer) }
+  }, [profile?.age_confirmed_at, router, busy])
+
+  useEffect(() => {
     if (!joined || !hasBackend) return
     let active = true
     let updated = 0
@@ -151,6 +182,12 @@ export function Lobby() {
         router.push('/chat/preview?scene=' + location)
         return
       }
+      if (mode === 'group' && !move) {
+        const result = await api<GroupState>('group/queue', { location, interests: topics, size: groupSize })
+        if (result?.status === 'matched' && result.roomId) router.push('/group/' + result.roomId)
+        else setGroupWaiting(true)
+        return
+      }
       const result = move ? await api<QueueResult>('queue/move', { location: move })
         : await api<QueueResult>('queue/join', { location, interests: topics })
       if (result.status === 'matched' && result.roomId) {
@@ -171,7 +208,8 @@ export function Lobby() {
   async function cancel() {
     setBusy(true)
     try {
-      await api('queue/leave', {})
+      await api(groupWaiting ? 'group/queue/leave' : 'queue/leave', {})
+      setGroupWaiting(false)
       setJoined(0)
       setCounts({})
     } catch (problem) { setError(errorMessage(problem)) }
@@ -227,20 +265,37 @@ export function Lobby() {
       <h1>เริ่มสนทนา</h1>
       {!hasBackend && <p className="preview-note">โหมดตัวอย่าง · แสดงฉากและการ์ดโดยใช้ข้อมูลจำลอง</p>}
       <form onSubmit={event => { event.preventDefault(); void join() }}>
-        <fieldset disabled={Boolean(joined) || busy}>
+        <fieldset disabled={Boolean(joined) || groupWaiting || busy}>
+          <legend>จำนวนคน</legend>
+          <div className="group-choices">
+            <label><input type="radio" name="chat-mode" checked={mode === 'pair'} onChange={() => setMode('pair')} /> คู่ · 2 คน</label>
+            <label><input type="radio" name="chat-mode" checked={mode === 'group'} disabled={!hasBackend} onChange={() => setMode('group')} /> กลุ่ม</label>
+          </div>
+        </fieldset>
+        {mode === 'group' && <fieldset disabled={groupWaiting || busy}>
+          <legend>ขนาดกลุ่ม</legend>
+          <div className="group-choices">{[3, 4, 5].map(size =>
+            <label key={size}><input type="radio" name="group-size" checked={groupSize === size} onChange={() => setGroupSize(size)} /> {size} คน</label>
+          )}</div>
+        </fieldset>}
+        <fieldset disabled={Boolean(joined) || groupWaiting || busy}>
           <legend>เรื่องที่สนใจ <small>เลือก 1–3 เรื่อง</small></legend>
           <div className="chips">{interests.map(([id, label]) => <button type="button" key={id} aria-pressed={topics.includes(id)}
             disabled={topics.length === 3 && !topics.includes(id)} onClick={() => toggleTopic(id)}>{label}</button>)}</div>
         </fieldset>
-        <fieldset disabled={Boolean(joined) || busy}>
+        <fieldset disabled={Boolean(joined) || groupWaiting || busy}>
           <legend>บรรยากาศ</legend>
           <div className="scene-choices">{scenes.map(scene => <label key={scene.id}>
             <input type="radio" name="scene" value={scene.id} checked={location === scene.id} onChange={() => setLocation(scene.id)} />
             <span className="scene-choice"><span className="scene-icon" aria-hidden="true">{scene.icon}</span><strong>{scene.name}</strong><small>{scene.note}</small></span>
           </label>)}</div>
         </fieldset>
-        {!joined && <button className="primary full" disabled={!topics.length || busy}>{hasBackend ? 'หาห้องคู่' : 'เปิดห้องตัวอย่าง'}</button>}
+        {!joined && !groupWaiting && <button className="primary full" disabled={!topics.length || busy}>{!hasBackend ? 'เปิดห้องตัวอย่าง' : mode === 'pair' ? 'หาห้องคู่' : `หากลุ่ม ${groupSize} คน`}</button>}
       </form>
+      {groupWaiting && <div className="queue-state">
+        <p role="status">กำลังหาห้องกลุ่มในฉากเดียวกัน</p>
+        <button disabled={busy} onClick={() => void cancel()}>ยกเลิกการค้นหากลุ่ม</button>
+      </div>}
       {joined > 0 && <div className="queue-state"><p role="status">กำลังหาคู่ในฉาก{scenes.find(scene => scene.id === location)?.name}</p>
         <p className="hint">รอมาแล้ว {elapsed} วินาที</p>
         {alternate && (dismissMove ? <button onClick={() => setDismissMove(false)}>ดูฉากอื่น</button>

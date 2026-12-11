@@ -43,6 +43,7 @@ export function errorMessage(error: unknown) {
     'peer-left': 'คู่สนทนาออกจากห้องแล้ว',
     'not-member': 'คุณไม่สามารถเข้าถึงห้องนี้ได้',
     'icebreaker-cooldown': 'เพิ่งขอการ์ดไป โปรดรอสักครู่',
+    'insufficient-coins': 'เหรียญไม่พอ กรุณาเติมเหรียญก่อนแลกไอเทม',
   }
   return messages[code] ?? 'ทำรายการไม่สำเร็จ ลองอีกครั้ง'
 }

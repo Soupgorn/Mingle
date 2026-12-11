@@ -59,14 +59,10 @@ export async function openDeck(
         const retryAfter = Math.max(1, Math.ceil((lastAt + 30_000 - Date.now()) / 1000));
         throw new HttpError(429, 'icebreaker-cooldown', { retryAfter });
       }
-      const { data, error } = await db.from('messages').select('text').eq('room_id', roomId)
-        .order('id', { ascending: false }).limit(20);
-      checkDatabase(error);
-      const messages = (data ?? []).map(entry => entry.text).reverse();
       topics = await generateTopics(apiKey, {
         scene: room.location,
-        messages,
-        interests: messages.length ? [] : room.interests ?? [],
+        messages: [],
+        interests: [],
       }, history);
       if (topics) {
         cards = [...topics.map(topic => card(topic.text, 'ai')), ...mockDeck(room.location, history, 2)];

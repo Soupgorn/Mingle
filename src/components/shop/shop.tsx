@@ -68,7 +68,7 @@ export function Shop() {
     <div className="shop-subnav"><span>เลือกดูตามหมวด</span><Link href="/settings">ตั้งค่าอวาตาร์</Link></div>
     <div className="shop-filters" aria-label="หมวดสินค้า">{[['all', 'ทั้งหมด'], ...Object.entries(slotNames)].map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}</div>
     {loading && <p className="shop-message" role="status">กำลังโหลดสินค้า…</p>}
-    {!loading && error && <div className="shop-message shop-error" role="alert"><p>{error}</p>{hasBackend && <button type="button" onClick={() => void refresh()}>ลองอีกครั้ง</button>}</div>}
+    {!loading && error && <div className="shop-message shop-error" role="alert"><p>{error}</p>{error === 'เหรียญไม่พอ กรุณาเติมเหรียญก่อนแลกไอเทม' && <Link className="back-to-shop" href="/topup">เติมเหรียญ</Link>}{hasBackend && <button type="button" onClick={() => void refresh()}>ลองอีกครั้ง</button>}</div>}
     {!loading && !error && data && <>
       <section className="shop-grid" aria-label="สินค้าในร้าน">
         {groups.map(item => <article className="product-card" key={item.id}>

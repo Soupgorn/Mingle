@@ -87,10 +87,12 @@ A เตรียม schema บน Supabase เสร็จแล้ว งา�
 | S4-A1 | A / 35 | `codex/s4-wallet-schema` | migration สำหรับ catalog, wallet, ledger, inventory, topup | สัญญาข้อมูล | ผู้ใช้เห็นเฉพาะยอดและของของตน การซื้อหักยอดและเพิ่มของในธุรกรรมเดียว ยอดไม่ติดลบและซื้อของเดิมซ้ำไม่ได้ · **DONE** migration สองรายการถูกใช้กับ Supabase Mingle; ตารางใหม่เปิด RLS |
 | S4-B1 | B / 30 | `codex/s4-shop-ui` | `src/app/shop/`, `src/components/shop/` | สัญญาข้อมูล | หน้าร้านแสดงราคา ยอดเหรียญ สินค้าที่มีแล้ว และข้อความเมื่อเหรียญไม่พอ เริ่มด้วยข้อมูลจำลอง แล้วเชื่อม S4-A2 · **DONE LOCALLY** |
 | S4-A2 | A / 30 | `codex/s4-shop-api` | `src/app/api/shop/`, API โปรไฟล์สำหรับใส่ของ | S4-A1 | API ใช้ตัวตนจาก session และราคาจาก catalog ฝั่งเซิร์ฟเวอร์ ใส่ได้เฉพาะของฟรีหรือของที่เป็นเจ้าของ และยังรองรับอวาตาร์เดิม · **DONE LOCALLY** |
-| S4-A3 | A / 40 | `codex/s4-stripe-backend` | `src/app/api/topup/`, `src/app/api/stripe/` | S4-A1 และเจ้าของตั้งค่า Stripe test mode | สร้าง Checkout จากแพ็กที่กำหนดฝั่งเซิร์ฟเวอร์ ตรวจลายเซ็นและสถานะการชำระเงินก่อนเพิ่มยอด การส่ง webhook ซ้ำเพิ่มยอดเพียงครั้งเดียว · **CODE AND DB READY; TEST MODE PENDING STRIPE KEYS** |
+| S4-A3 | A / 40 | `codex/s4-stripe-backend` | `src/app/api/topup/`, `src/app/api/stripe/` | S4-A1 และเจ้าของตั้งค่า Stripe test mode | สร้าง Checkout จากแพ็กที่กำหนดฝั่งเซิร์ฟเวอร์ ตรวจลายเซ็นและสถานะการชำระเงินก่อนเพิ่มยอด การส่ง webhook ซ้ำเพิ่มยอดเพียงครั้งเดียว · **CODE AND DB DONE; LIVE CHECKOUT PENDING STRIPE KEYS** |
 | S4-B2 | B / 25 | `codex/s4-topup-ui` | `src/app/topup/` | สัญญาข้อมูลจาก S4-A3 | แสดงแพ็ก ฿35 / 100, ฿99 / 330 และ ฿199 / 700 เหรียญ หลังกลับจาก Checkout ให้แสดงว่ารอยืนยันจนกว่ายอดจากเซิร์ฟเวอร์จะอัปเดต · **DONE LOCALLY** status endpoint ยืนยันแล้ว UI อัปเดตยอดและแจ้ง timeout พร้อมปุ่มลองใหม่ |
 
 **ลำดับส่งงาน** งานในเครื่องเริ่มได้ระหว่างรอ Sprint 3 ก่อนเพิ่ม migration บน Supabase ให้เทียบประวัติที่บันทึกผ่าน MCP กับไฟล์ใน repo เพราะเลขเวอร์ชันต่างกัน · **DONE:** ตรวจพบ 9 migrations เดิมและไม่มีตารางร้านค้า จากนั้นใช้ migrations `shop_wallet` และ `stripe_topup` แล้ว; ขณะนี้มี 11 migrations และตารางใหม่ทั้ง 5 เปิด RLS. ก่อนเปิดเติมเหรียญ ให้เจ้าของตั้ง `STRIPE_SECRET_KEY` และ `STRIPE_WEBHOOK_SECRET` สำหรับ test mode พร้อมตั้ง webhook ปลายทาง `/api/stripe/webhook` และยืนยัน Google OAuth กับ Terms ที่ครอบคลุมเหรียญ งาน Cloudflare ยังพักอยู่ตามคำขอ
+
+**OpenRouter** ตั้งค่า `OPENROUTER_MODEL` เป็น `nvidia/nemotron-3.5-lightning:free` ผ่าน environment และใช้ค่านี้เป็นค่าเริ่มต้น. เนื่องจาก endpoint ฟรีระบุไม่ให้ส่งข้อมูลส่วนตัวหรือข้อมูลลับ ระบบจึงส่งเฉพาะฉากทั่วไป ไม่ส่งข้อความแชตหรือความสนใจของผู้ใช้ไปกับ prompt
 
 พัก tester agent และการทดสอบเดโมอัตโนมัติตามเดิม ผลการซื้อและการเติมเหรียญจริงให้บันทึกเมื่อเจ้าของขอให้ตรวจ แชตกลุ่มและเควสใน wireframe รอการยืนยันขอบเขต
 

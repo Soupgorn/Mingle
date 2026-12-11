@@ -15,7 +15,7 @@ Spec: `docs/spec.md`
 | T8 | Stripe test checkout + webhook | builder | WAITING | T7 | t8-stripe |
 | T9 | Two-browser run of the demo path + edge cases | tester | WAITING | T5 T6 | - |
 | T10 | First deploy (needs user approval + Firebase project) | devops | WAITING | T9 | - |
-| T11 | Document the two-person pull-to-PR workflow | builder | IN PROGRESS | - | codex/t11-agile-workflow |
+| T11 | Document the two-person pull-to-PR workflow | builder | DONE | - | codex/t11-agile-workflow |
 
 Demo path: 2 browsers enter as guests -> tick 18+ -> same scene + shared interest -> matched
 -> chat both ways -> draw deck, send a card -> one leaves -> other sees "อีกฝั่งออกไปแล้ว".

@@ -7,7 +7,7 @@ import { Character, TopBar } from '../entry/visuals'
 import { IcebreakerPanel } from '../icebreaker/panel'
 import { Moderation } from './moderation'
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
-import { previewAvatar, readOutfit, scenes, type Card, type Message, type Room } from '../../lib/client/model'
+import { previewAvatar, readOutfit, sceneDetails, scenes, type Card, type Message, type Room } from '../../lib/client/model'
 
 const demoCards: Card[] = [
   { id: '1', text: 'ช่วงนี้มีเพลงไหนฟังวนบ่อย ๆ ไหม' },
@@ -249,7 +249,7 @@ export function Chat({ roomId }: { roomId: string }) {
   const ownAfk = slot === 'a' ? room.a_afk : room.b_afk
   const peerReason = slot === 'a' ? room.b_exit_reason : room.a_exit_reason
   const ownReason = slot === 'a' ? room.a_exit_reason : room.b_exit_reason
-  const stageScene = scenes.find(scene => scene.id === room.location)
+  const stageScene = sceneDetails(room.location)
   const mineAvatar = slot === 'a' ? room.a_avatar : room.b_avatar
   const otherAvatar = slot === 'a' ? room.b_avatar : room.a_avatar
 

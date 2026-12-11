@@ -43,6 +43,9 @@ export function errorMessage(error: unknown) {
     'peer-left': 'คู่สนทนาออกจากห้องแล้ว',
     'not-member': 'คุณไม่สามารถเข้าถึงห้องนี้ได้',
     'icebreaker-cooldown': 'เพิ่งขอการ์ดไป โปรดรอสักครู่',
+    'insufficient-coins': 'เหรียญไม่พอ กรุณาเติมเหรียญก่อนแลกไอเทม',
+    'quest-not-ready': 'เควสยังไม่สำเร็จ ต้องส่งข้อความปกติให้ครบทั้งสองคนก่อน',
+    'quest-already-claimed': 'รับรางวัลเควสวันนี้แล้ว',
   }
   return messages[code] ?? 'ทำรายการไม่สำเร็จ ลองอีกครั้ง'
 }

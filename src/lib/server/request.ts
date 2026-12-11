@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { authenticatedUser, checkDatabase, HttpError, serviceClient } from './auth';
 
 type Input = Record<string, unknown>;
-type Context = { input: Input; userId: string; db: ReturnType<typeof serviceClient> };
+type Context = { input: Input; userId: string; db: ReturnType<typeof serviceClient>; request: Request };
 
 async function readInput(request: Request): Promise<Input> {
   if (request.method === 'GET' || request.headers.get('content-length') === '0') return {};
@@ -58,7 +58,7 @@ export function route(run: (context: Context) => Promise<unknown>, { checkTab = 
         checkDatabase(error);
         if (data?.tab_id !== tabId) throw new HttpError(409, 'stale-tab');
       }
-      const result = await run({ input, userId: user.id, db });
+      const result = await run({ input, userId: user.id, db, request });
       return NextResponse.json(result ?? { ok: true }, { headers });
     } catch (error) {
       if (error instanceof HttpError) {

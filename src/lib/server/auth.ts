@@ -25,6 +25,11 @@ const expectedDatabaseErrors: Record<string, number> = {
   'in-room': 409,
   'banned': 403,
   'active-room': 409,
+  'item-not-found': 404,
+  'already-owned': 409,
+  'insufficient-coins': 409,
+  'quest-not-ready': 409,
+  'quest-already-claimed': 409,
 };
 
 export function checkDatabase(error: { message: string } | null): void {

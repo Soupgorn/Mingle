@@ -38,8 +38,7 @@ export async function generateTopics(
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({
-        model: 'openrouter/free',
-        response_format: { type: 'json_object' },
+        model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning:free',
         max_tokens: 1000,
         messages: [
           {

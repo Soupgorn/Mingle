@@ -4,7 +4,7 @@ import type { Avatar } from '../../lib/client/model'
 export function TopBar() {
   return <header className="topbar">
     <Link href="/" className="brand" aria-label="mingle หน้าหลัก"><span aria-hidden="true">✿</span> mingle</Link>
-    <nav aria-label="เมนูหลัก"><Link href="/settings">ตั้งค่า</Link><Link href="/terms">ข้อกำหนด</Link></nav>
+    <nav aria-label="เมนูหลัก"><Link href="/shop">ร้านค้า</Link><Link href="/settings">ตั้งค่า</Link><Link href="/terms">ข้อกำหนด</Link></nav>
   </header>
 }
 

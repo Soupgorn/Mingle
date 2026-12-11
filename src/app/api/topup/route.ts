@@ -37,8 +37,8 @@ export const POST = route(async ({ input, userId, request }) => {
       coins: String(pack.coins),
       amount_thb: String(pack.amountThb),
     },
-    success_url: `${new URL(request.url).origin}/?topup=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${new URL(request.url).origin}/?topup=cancel`,
+    success_url: `${new URL(request.url).origin}/topup?success=1&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${new URL(request.url).origin}/topup?cancel=1`,
   });
   if (!session.url) throw new HttpError(502, 'checkout-unavailable');
   return { url: session.url, sessionId: session.id };

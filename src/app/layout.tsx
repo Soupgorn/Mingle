@@ -12,8 +12,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="desktop-shell">{children}</div>
     <main className="device-notice">
       <div className="brand"><span aria-hidden="true">✿</span> mingle</div>
-      <h1>เปิด mingle บนคอมพิวเตอร์</h1>
-      <p>ใช้หน้าจอเดสก์ท็อปเพื่อเลือกฉากและเข้าห้องแชต</p>
+      <h1>เปิด mingle บน iPad หรือคอมพิวเตอร์</h1>
+      <p>ใช้หน้าจอ iPad หรือเดสก์ท็อปเพื่อเลือกฉากและเข้าห้องแชต</p>
     </main>
   </body></html>
 }

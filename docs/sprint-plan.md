@@ -157,6 +157,10 @@ A เตรียม schema บน Supabase เสร็จแล้ว งา�
 
 เริ่มด้วยรางวัลที่กำหนดตายตัวและการ์ดทั่วไป หากต้องการยอดหรือเงื่อนไขอื่นให้แก้แผนก่อนเริ่มงาน พัก tester agent และ Cloudflare ตามคำขอเดิม
 
+## Sprint 8 · ปรับโฉมห้องรับรอง
+
+แผน implementation ที่อนุมัติแล้ว: [Lobby redesign](superpowers/plans/lobby-redesign.md) · คงการจับคู่คู่/กลุ่ม เควส 300 เหรียญ และรองรับ iPad โดยใช้ฉากคาเฟ่ สวน สนามบอล และทะเล
+
 ## จาก pull ถึง draft PR
 
 1. ทั้งสองคนใช้ `git switch master && git pull --ff-only origin master` จาก working tree ที่สะอาด เลือก task ที่ dependency พร้อม แล้วเปิด branch ตามตารางและแยก worktree

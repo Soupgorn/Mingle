@@ -44,8 +44,8 @@ export function Shop() {
   async function buy(item: ShopItem) {
     setBusy(item.id); setError(''); setNotice('')
     try {
-      const result = await api<{ balance: number; item: ShopItem }>('shop/buy', { itemId: item.id })
-      setData(current => current ? { ...current, balance: result.balance, items: current.items.map(value => value.id === item.id ? { ...value, ...result.item, owned: true } : value) } : current)
+      const result = await api<{ purchase: { balance: number; itemId: string } }>('shop/buy', { itemId: item.id })
+      setData(current => current ? { ...current, balance: result.purchase.balance, items: current.items.map(value => value.id === result.purchase.itemId ? { ...value, owned: true } : value) } : current)
       setNotice(`ได้รับ ${item.name} แล้ว แตะ “สวมใส่” เพื่อใช้งาน`)
     } catch (problem) { setError(errorMessage(problem)) }
     finally { setBusy(null) }

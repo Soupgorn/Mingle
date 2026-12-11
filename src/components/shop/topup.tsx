@@ -16,12 +16,19 @@ export function Topup() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [checkoutPending, setCheckoutPending] = useState(false)
-  const [paidReturn, setPaidReturn] = useState(false)
+  const [checkoutPaid, setCheckoutPaid] = useState(false)
+  const [sessionId, setSessionId] = useState('')
+  const [polling, setPolling] = useState(false)
+  const [pollTimedOut, setPollTimedOut] = useState(false)
+  const [pollRetry, setPollRetry] = useState(0)
 
   useEffect(() => {
     let active = true
-    const success = new URLSearchParams(window.location.search).get('success') === '1'
-    setPaidReturn(success)
+    const params = new URLSearchParams(window.location.search)
+    const success = params.get('topup') === 'success' || params.get('success') === '1'
+    const returnedSessionId = params.get('session_id') ?? ''
+    setSessionId(returnedSessionId)
+    setCheckoutPending(success)
     if (!hasBackend) { setError('การเติมเหรียญใช้ได้เมื่อเข้าสู่ระบบ'); setLoading(false); return }
     void browserClient().auth.getUser().then(async ({ data }) => {
       if (!active) return
@@ -32,13 +39,46 @@ export function Topup() {
         setPacks(result.packs)
         setBalance(result.balance ?? null)
         setSelected(result.packs[0]?.id ?? '')
-        if (success) setCheckoutPending(true)
         setError('')
       } catch (problem) { if (active) setError(errorMessage(problem)) }
       finally { if (active) setLoading(false) }
     }).catch(problem => { if (active) { setError(errorMessage(problem)); setLoading(false) } })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    if (!checkoutPending || !sessionId) return
+    let active = true
+    let attempts = 0
+    let timer: ReturnType<typeof setTimeout>
+    setPolling(true)
+    setPollTimedOut(false)
+    const poll = async () => {
+      attempts += 1
+      try {
+        const result = await api<{ status: 'pending' | 'paid'; balance?: number }>(`topup/status?session_id=${encodeURIComponent(sessionId)}`)
+        if (!active) return
+        if (result.status === 'paid') {
+          if (typeof result.balance === 'number') setBalance(result.balance)
+          setCheckoutPending(false)
+          setCheckoutPaid(true)
+          setPolling(false)
+          return
+        }
+      } catch {
+        // A temporary status request failure gets another bounded attempt.
+      }
+      if (!active) return
+      if (attempts >= 20) {
+        setPolling(false)
+        setPollTimedOut(true)
+        return
+      }
+      timer = setTimeout(() => void poll(), 3000)
+    }
+    void poll()
+    return () => { active = false; clearTimeout(timer) }
+  }, [checkoutPending, sessionId, pollRetry])
 
   async function checkout() {
     if (!selected) return
@@ -53,8 +93,11 @@ export function Topup() {
   return <><TopBar /><main className="shell topup-page">
     <section className="topup-intro"><p className="shop-eyebrow">เติมเหรียญ</p><h1>อีกนิดเดียว<br />ก็ได้ไอเทมที่ชอบ</h1><p>เลือกแพ็กเหรียญที่เหมาะกับคุณ แล้วกลับไปช้อปต่อได้เลย</p><div className="topup-mascot" aria-hidden="true">✿<span>✦</span></div></section>
     <section className="topup-panel">
-      <div className="topup-panel-head"><div><h2>เลือกแพ็กเหรียญ</h2><p>ชำระเงินอย่างปลอดภัยผ่าน Stripe</p></div><div className="coin-balance compact"><span aria-hidden="true">✦</span><div><small>ยอดปัจจุบัน</small><strong>{balance === null ? '—' : balance.toLocaleString('th-TH')}</strong></div></div></div>
-      {checkoutPending && <p className="topup-pending" role="status">กำลังเพิ่มเหรียญเข้าบัญชี ยอดเหรียญจะอัปเดตเมื่อระบบยืนยันการชำระเงิน</p>}
+      <div className="topup-panel-head"><div><h2>{checkoutPaid ? 'เติมเหรียญสำเร็จ' : 'เลือกแพ็กเหรียญ'}</h2><p>ชำระเงินอย่างปลอดภัยผ่าน Stripe</p></div><div className="coin-balance compact"><span aria-hidden="true">✦</span><div><small>ยอดปัจจุบัน</small><strong>{balance === null ? '—' : balance.toLocaleString('th-TH')}</strong></div></div></div>
+      {checkoutPending && sessionId && <p className="topup-pending" role="status">{polling ? 'กำลังตรวจสอบการชำระเงินและเพิ่มเหรียญเข้าบัญชี…' : pollTimedOut ? 'ยังไม่ได้รับการยืนยัน ยอดเหรียญจะอัปเดตเมื่อระบบยืนยันการชำระเงิน' : 'รอการยืนยันการชำระเงิน'}</p>}
+      {checkoutPending && !sessionId && <p className="topup-pending" role="status">กลับจากหน้าชำระเงินแล้ว แต่ไม่พบรหัสรายการสำหรับตรวจสอบสถานะ กรุณาลองโหลดหน้านี้อีกครั้ง</p>}
+      {checkoutPaid && <p className="topup-pending" role="status">รับเหรียญเรียบร้อยแล้ว ยอดเหรียญของคุณอัปเดตแล้ว</p>}
+      {pollTimedOut && checkoutPending && sessionId && <button type="button" onClick={() => { setPollTimedOut(false); setPollRetry(value => value + 1) }}>ตรวจสอบอีกครั้ง</button>}
       {loading && <p className="shop-message" role="status">กำลังโหลดแพ็กเหรียญ…</p>}
       {!loading && error && <div className="shop-message shop-error" role="alert"><p>{error}</p><button type="button" onClick={() => window.location.reload()}>ลองอีกครั้ง</button></div>}
       {!loading && !error && <>

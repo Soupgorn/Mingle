@@ -1,0 +1,64 @@
+# mingle · แผน 2 Sprint สำหรับทีม 2 คน
+
+เสาร์ 12 ธันวาคม 2026 เวลาไทย · เป้าหมาย 10:00 น. ส่งลิงก์ `*.workers.dev` ที่ใช้ได้และลิงก์ repo
+
+ใช้ [Design v0.4](design-v0.4.md) เป็นข้อกำหนดของงานในแผนนี้ และใช้ [Agile workflow](agile-workflow.md) สำหรับขั้นตอนจาก pull ถึง PR
+
+## เปิดทั้งสอง Sprint พร้อมกัน
+
+- **A · Server/Data** ถือ migration, RLS, RPC, Route Handlers และ server logic
+- **B · Web/UI** ถือ Next.js/OpenNext scaffold, หน้าจอ, การรับ Realtime ฝั่งเบราว์เซอร์ และไฟล์ UI mock
+- ก่อนแยกงานใช้ 10 นาทีตกลงรูปแบบ profile, `waiting` / `matched`, room slot `a` / `b`, payload ข้อความ และ error ที่ UI ต้องแสดง ให้ A เป็นเจ้าของการเปลี่ยน API contract และให้ B ใช้ตัวอย่าง payload ทำ mock ระหว่างรอ
+- ผู้ดูแลบัญชีเริ่มตั้งค่า Supabase สิงคโปร์, Google OAuth และ Cloudflare Workers ควบคู่กับงานโค้ด และแจ้งเมื่อใช้ทดสอบได้ ให้เจ้าของบัญชีจัดการ credentials ตาม [Design v0.4 §0](design-v0.4.md#0-decisions)
+
+ไฟล์ในตารางเป็นขอบเขตที่เสนอให้ยืนยันตอนเปิด task แต่ละคนรับทีละหนึ่ง task ทั้งสอง Sprint เปิดพร้อมกันและรอเฉพาะงานที่ระบุในคอลัมน์ «รอ» เวลาต่อแถวเป็น timebox เมื่อหมดเวลาให้รายงานสถานะและแบ่งงานที่เหลือ
+
+| ช่วง | A · Server/Data | B · Web/UI |
+| --- | --- | --- |
+| หลังตกลง contract | เปิด **S1-A1** ทำ Supabase/profile | เปิด **S2-B0** ร่าง Terms และรายการตรวจเดโม |
+| เมื่อจบงานแรกของตัวเอง | ต่อ S1-A2 → A3 → A4 ส่วนเวลาใดที่รอ scaffold ให้ลงรายละเอียดเกณฑ์ตรวจ block/report ของ S2-A1 | ต่อ S1-B1 → B2 → B3 ใช้ mock ระหว่างรอ API |
+| เมื่อ dependency ของแต่ละ task พร้อม | รับ S2-A1 → A2 → A3 | รับ S2-B1 → B2 และจับคู่ตรวจ core flow กับ A เมื่อ API พร้อม |
+
+ถ้าจุดเชื่อม core flow ติด ให้ทั้งคู่ช่วยกันตรวจจนหาสาเหตุได้ แล้วกลับไปรับงานตาม lane ของตัวเอง เลี่ยงเริ่มการ์ดเพิ่มระหว่างที่ยังปิดการ์ดเดิมไม่ได้
+
+## Sprint 1 · เส้นทางเดโมหลัก
+
+**Sprint goal** ผู้ใช้สองคนล็อกอิน Google ยืนยัน 18+ เลือกฉากเดียวกัน จับคู่ ส่งข้อความสองทาง และเห็นผลเมื่ออีกฝ่ายออก
+
+| ID | คน / นาที | Branch | ไฟล์ที่ถือ | รอ | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| S1-A1 | A / 30 | `codex/s1-supabase` | `supabase/config.toml`, `supabase/migrations/*_profile*.sql` | contract | สร้าง schema โปรไฟล์และ RLS ผู้ใช้เห็นได้เฉพาะข้อมูลที่อนุญาต |
+| S1-B1 | B / 30 | `codex/s1-scaffold` | package/lockfile, config ของ Next/OpenNext/Wrangler, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css` | contract | แอปรันในเครื่องและ build สำหรับ Workers ได้ หน้าแรกเปิดจากเดสก์ท็อปได้ |
+| S1-A2 | A / 25 | `codex/s1-profile-api` | `src/app/api/profile/`, `src/lib/server/auth.ts` | A1, B1 | session ที่ยืนยันแล้วสร้าง alias/profile และบันทึก 18+ ได้ ผู้ที่ยังไม่ยืนยันเข้าคิวไม่ได้เมื่อ A3 เชื่อม |
+| S1-B2 | B / 35 | `codex/s1-entry-lobby` | `src/app/auth/`, `src/app/lobby/`, `src/components/entry/` | B1, contract | Google callback พากลับเข้าแอปได้ หน้า 18+ และ lobby แสดงสถานะรอ/จับคู่ได้ด้วย mock ก่อนเชื่อม A2/A3 |
+| S1-A3 | A / 40 | `codex/s1-match-room` | `supabase/migrations/*_match*.sql`, `src/app/api/queue/`, `src/app/api/room/leave/` | A2 | จับคู่ในฉากเดียวกันแบบ atomic ตามลำดับความสนใจ ยกเลิกคิวหรือออกจากห้องได้ |
+| S1-B3 | B / 35 | `codex/s1-chat-ui` | `src/app/chat/`, `src/components/chat/` | B2, contract | ห้องแสดง avatar/alias และรับข้อความใหม่ได้ เปลี่ยนหน้าจอเมื่ออีกฝ่ายออก เชื่อม API จริงเมื่อ A3/A4 พร้อม |
+| S1-A4 | A / 35 | `codex/s1-messages` | `supabase/migrations/*_messages*.sql`, `src/app/api/messages/`, `src/app/api/heartbeat/`, `src/lib/filter.ts` | A3 | สมาชิกห้องส่งข้อความได้ทั้งสองทาง ผู้ใช้นอกห้องอ่านหรือส่งไม่ได้ กรองข้อความฝั่ง server และไม่ log เนื้อหา |
+
+**04:30 น. · Checkpoint สำหรับ first deploy** ตาม Design v0.4 จุดนี้เสี่ยงหลุดเพราะเวลาเริ่มจริง ให้ประเมินจากหลักฐาน ถ้า demo gate หรือสิทธิ์ deploy ยังไม่พร้อม ให้บันทึก blocker และทำ core flow ต่อ ตั้งเป้าทบทวนผล Sprint 1 ราว 06:30 น. ตาม timebox ของงานและเวลาเริ่มจริง
+
+**Demo gate** ใช้สอง browser session ทำ flow ตั้งแต่ Google login ถึงออกจากห้อง ตรวจว่าข้อความขึ้นทั้งสองฝั่ง อีกฝ่ายเห็นว่า peer ออก และอ่านห้องจากบัญชีที่ไม่ได้เป็นสมาชิกไม่ได้ ใช้ staging/เครื่อง local ได้ระหว่างรอสิทธิ์ deploy
+
+## Sprint 2 · ความปลอดภัยและความพร้อมเดโม
+
+**Sprint goal** เดโม core flow ซ้ำได้ พร้อม block/report, สถานะหลุดและห้องเงียบ และทางเลือก icebreaker ที่ใช้ได้เมื่อ AI ไม่พร้อม
+
+| ID | คน / นาที | Branch | ไฟล์ที่ถือ | รอ | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| S2-B0 | B / 15 | `codex/s2-demo-prep` | `docs/terms-draft.md`, `docs/demo-checklist.md` | Design v0.4 | มีร่าง Terms ให้เจ้าของตรวจ และ checklist สำหรับเดโมด้วยสองบัญชี |
+| S2-A1 | A / 35 | `codex/s2-block-report` | `supabase/migrations/*_moderation*.sql`, `src/app/api/block/`, `src/app/api/report/`, `src/lib/hmac.ts` | S1-A3, S1-A4 | Block กันการจับซ้ำ ระบบเก็บ report กับข้อความล่าสุดสูงสุด 50 ข้อความตามข้อกำหนดและลบได้เมื่อครบ 7 วัน |
+| S2-B1 | B / 35 | `codex/s2-safety-ui` | `src/components/chat/`, `src/app/terms/` | S1-B3, S2-B0, contract ของ S2-A1 | UI แจ้งสถานะหลุด/ออกจากห้องและเปิด block/report ได้ มีหน้า Terms จากร่างที่เจ้าของตรวจแล้ว |
+| S2-A2 | A / 30 | `codex/s2-room-cleanup` | `supabase/migrations/*_cleanup*.sql`, `src/app/api/room/expire-partner/` | S1-A3, S1-A4 | หลุดเกิน 60 วินาทีถือว่าออก แสดง idle หลัง 3 นาที เตะหลัง 10 นาที และปิดห้องเมื่อไม่มีคนเหลือ |
+| S2-B2 | B / 30 | `codex/s2-icebreaker-ui` | `src/components/icebreaker/`, `src/components/chat/`, `public/scenes/` | S1-B3, contract ของ S2-A3 | แสดงและส่งการ์ดด้วย mock ระหว่างทำ UI แล้วทวนว่าส่งเข้าห้องได้ทั้งสองฝั่งเมื่อ API พร้อม ใช้ฉาก placeholder ได้ระหว่างรอ asset |
+| S2-A3 | A / 30 | `codex/s2-icebreaker-api` | `src/app/api/icebreaker/`, `src/lib/server/icebreaker/` | S1-A4 | mock ทำงานได้เมื่อ AI ถูกปิดหรือผิดพลาด AI มี timeout 15 วินาทีและ cooldown 30 วินาที หากเวลาไม่พอให้คง mock |
+
+- **07:00 น. · ตัด scope** ถ้า core flow และงานความปลอดภัยยังไม่ผ่าน ให้เลื่อน shop/Stripe, งานแต่งฉาก และ AI จริง เก็บทางเลือก mock ไว้ ถ้าเหลือเวลาจึงพิจารณา Stripe test mode ตาม Design v0.4 โดยต้องมีเวลาเช็ก webhook ซ้ำและยอดเหรียญก่อน freeze
+- **08:05 น. · รับเฉพาะงานแก้** ใช้เวลาที่เหลือแก้ blocker และตรวจผลเดโม
+- **09:00 น. · ตรวจบน URL ส่งงาน** ใช้เดสก์ท็อปสองเครื่องทดสอบ core flow, block/report, หลุดแล้วกลับเข้า และ icebreaker mock จดผลจริงและ URL ที่ผ่าน ตรวจ Google OAuth กับบัญชีที่จะใช้เดโม
+- **10:00 น. · Freeze** ส่ง URL กับ repo และระบุสิ่งที่ผ่านการตรวจ การ deploy ใช้สิทธิ์และ approval ของเจ้าของโปรเจกต์
+
+## จาก pull ถึง draft PR
+
+1. ทั้งสองคนใช้ `git switch master && git pull --ff-only origin master` จาก working tree ที่สะอาด เลือก task ที่ dependency พร้อม แล้วเปิด branch ตามตารางและแยก worktree
+2. ก่อนเปิด PR ให้ตรวจ acceptance และแนบวิธีรันกับผลจริงใน PR จากนั้น commit เฉพาะไฟล์ที่ task ถือ ใช้ `git push -u origin HEAD` แล้วเปิด `gh pr create --draft --base master`
+3. ให้อีกคน review คนประสานงานรวมทีละ PR ตาม dependency หลังรวมให้ดึง `master` แล้วทวน demo gate ตามรอบ

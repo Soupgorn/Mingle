@@ -1,10 +1,10 @@
-# mingle · แผน 2 Sprint สำหรับทีม 2 คน
+# mingle · แผน Sprint สำหรับทีม 2 คน
 
 เสาร์ 12 ธันวาคม 2026 เวลาไทย · เป้าหมาย 10:00 น. ส่งลิงก์ `*.workers.dev` ที่ใช้ได้และลิงก์ repo
 
 ใช้ [Design v0.4](design-v0.4.md) เป็นข้อกำหนดของงานในแผนนี้ และใช้ [Agile workflow](agile-workflow.md) สำหรับขั้นตอนจาก pull ถึง PR
 
-## เปิดทั้งสอง Sprint พร้อมกัน
+## เปิด Sprint 1 และ 2 พร้อมกัน
 
 - **A · Server/Data** ถือ migration, RLS, RPC, Route Handlers และ server logic
 - **B · Web/UI** ถือ Next.js/OpenNext scaffold, หน้าจอ, การรับ Realtime ฝั่งเบราว์เซอร์ และไฟล์ UI mock
@@ -57,8 +57,27 @@
 - **09:00 น. · ตรวจบน URL ส่งงาน** ใช้เดสก์ท็อปสองเครื่องทดสอบ core flow, block/report, หลุดแล้วกลับเข้า และ icebreaker mock จดผลจริงและ URL ที่ผ่าน ตรวจ Google OAuth กับบัญชีที่จะใช้เดโม
 - **10:00 น. · Freeze** ส่ง URL กับ repo และระบุสิ่งที่ผ่านการตรวจ การ deploy ใช้สิทธิ์และ approval ของเจ้าของโปรเจกต์
 
+## Sprint 3 · เปิดเดโมจากระบบจริง
+
+**เป้าหมาย** เตรียม Supabase และแอปสำหรับเดโม ส่วน Cloudflare deployment พักไว้ตามคำขอปัจจุบัน
+
+**จุดเริ่มต้น** เริ่มจากโค้ดบน `codex/mingle-sprints` ซึ่งรวมทั้งสอง Sprint แล้ว โปรเจกต์ Supabase Mingle เชื่อมต่อได้และ migrations ทั้ง 9 รายการถูกใช้แล้ว มีตาราง 11 ตารางเปิด RLS และยังไม่มีข้อมูลในตาราง ผลการใช้ Google OAuth สองบัญชียังรอยืนยัน
+
+| ID | เจ้าของ / นาที | Branch | รอ | งานและเกณฑ์รับ |
+| --- | --- | --- | --- | --- |
+| S3-A1 | A + เจ้าของบัญชี / 30 | `codex/s3-release-setup` | สิทธิ์ Supabase, Google | ยืนยันว่า URL กับคีย์มาจาก Supabase โปรเจกต์เดโมเดียวกัน ตรวจสถานะ migrations ก่อนใช้รายการที่ยังขาด เปิด Google provider และกำหนด callback ให้ตรงกับ URL เดโม เจ้าของตั้ง `HMAC_SECRET` และคีย์ฝั่งเซิร์ฟเวอร์ในสภาพแวดล้อมเดโม บันทึกสถานะการตั้งค่าโดยไม่ใส่ค่าคีย์ใน repo · **PARTIAL** Supabase Mingle active, migrations 9/9 applied, ตารางทั้ง 11 เปิด RLS คงเหลือยืนยัน Google OAuth provider/callback |
+| S3-B1 | B + เจ้าของโครงการ / 25 | `codex/s3-terms` | เจ้าของส่งข้อความที่ตรวจแล้ว | นำข้อความที่อนุมัติขึ้น `/terms` ให้ตรงกับฟีเจอร์ที่เปิดจริง โดยเฉพาะข้อความชั่วคราว ระยะเก็บรายงาน และการส่งข้อมูลเพื่อสร้างคำถาม AI · **รอเจ้าของตรวจร่าง Terms** |
+| S3-B2 | B / 30 | `codex/s3-scenes` | ไฟล์ฉากจากทีมออกแบบ ถ้ามี | ใช้ภาพฉากจริงเท่าที่มีและจัดให้ลิงก์จากล็อบบี้ไปห้องแชตเห็นฉากเดียวกัน คงฉาก placeholder สำหรับฉากที่ยังไม่มีไฟล์ · **พร้อมใช้ placeholder** ยังไม่มีไฟล์ภาพใน repo |
+| S3-A2 | A + เจ้าของบัญชี / 30 | ใช้ commit เดโมที่ตรวจ review แล้ว | S3-A1, S3-B1 และอนุมัติ deploy | เจ้าของอนุมัติการเผยแพร่ก่อนขึ้น Workers บันทึก URL และ commit ที่เผยแพร่ พร้อมระบุรายการที่ตรวจจริงและรายการที่ยังรอ · **SKIP FOR NOW** Cloudflare ยังไม่พร้อมตามคำขอ |
+
+A เตรียม schema บน Supabase เสร็จแล้ว งาน Terms รอเจ้าของตรวจ งานฉากใช้ placeholder ต่อไป ส่วน Cloudflare deployment ถูกพักไว้จนกว่าจะพร้อม
+
+**การตรวจเดโม** พัก tester agent และการทดสอบเดโมอัตโนมัติตาม [กติกาเอเจนต์](../.agents/AGENTS.md) หากเจ้าของขอให้ตรวจ ให้ใช้ [เช็กลิสต์สองบัญชี](demo-checklist.md) กับ URL ที่จะส่งงานและลงผลจากการใช้งานจริง เก็บสถานะเดโมและแท็ก `demo-safe-N` ตามหลักฐานล่าสุด
+
+**งานเสริมเมื่อเดโมหลักพร้อม** แยกร้านค้า เหรียญ และ Stripe test mode เป็นงานถัดไป โดยใช้ [Design v0.4](design-v0.4.md) เป็นขอบเขต แชตกลุ่มและเควสใน wireframe รอการยืนยันขอบเขตก่อนเปิดงาน
+
 ## จาก pull ถึง draft PR
 
 1. ทั้งสองคนใช้ `git switch master && git pull --ff-only origin master` จาก working tree ที่สะอาด เลือก task ที่ dependency พร้อม แล้วเปิด branch ตามตารางและแยก worktree
 2. ก่อนเปิด PR ให้ตรวจ acceptance และแนบวิธีรันกับผลจริงใน PR จากนั้น commit เฉพาะไฟล์ที่ task ถือ ใช้ `git push -u origin HEAD` แล้วเปิด `gh pr create --draft --base master`
-3. ให้อีกคน review คนประสานงานรวมทีละ PR ตาม dependency หลังรวมให้ดึง `master` แล้วทวน demo gate ตามรอบ
+3. ให้อีกคน review คนประสานงานรวมทีละ PR ตาม dependency หลังรวมให้ดึง `master` และบันทึกสถานะ demo gate ตามหลักฐานจริง ขั้นตอนตรวจเดโมใช้กติกาใน `AGENTS.md`

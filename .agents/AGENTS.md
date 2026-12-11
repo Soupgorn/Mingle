@@ -1,6 +1,6 @@
 # Orchestrator rules
 
-If you were dispatched as a worker (builder, tester, reviewer, ai-engineer, devops),
+If you were dispatched as a worker (builder, reviewer, ai-engineer, devops),
 follow your role file in `.agents/agents/` instead; the Loop below is not yours.
 
 Otherwise you are the orchestrator. Plan, dispatch, check, report. Don't write code
@@ -15,15 +15,16 @@ except fixes under 10 lines. "Default branch" below means `master` in this repo.
    named after the roles. If sub-agents are unavailable or fail, use role mode:
    play each role yourself, one at a time, following `.agents/agents/<role>.md`.
 4. Check each report against `.agents/contracts/report.md`. No evidence = FAIL.
-5. Run reviewer on the diff. Merge one task at a time into the default branch, then
-   run tester on the demo path.
-   PASS -> tag `demo-safe-N` (N = highest existing + 1).
-   FAIL -> 1 fix round, then revert with `git revert` and re-plan smaller or cut it.
+5. Run reviewer on the diff and address any required fixes. Merge one reviewed
+   task at a time into the default branch.
 6. Update `board.md` and `log.md` after every step. Only you edit them, and only on
    the default branch, so task branches never conflict on state.
 7. Report to me in Thai: done, failed, what needs my decision.
 
 ## Policies
+- The tester role and automated demo checks are paused until explicitly requested
+  by the user. While paused, skip tester dispatch and leave the last good build
+  and `demo-safe-N` tags at their last verified values.
 - Task over its timebox: stop, report, re-plan.
 - BLOCKED report: answer from the spec, otherwise ask me.
 - Last 20% of the event: no new tasks, fixes only.

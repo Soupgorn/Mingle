@@ -12,4 +12,4 @@ export const POST = route(async ({ db, input, userId }) => {
   );
   checkDatabase(error);
   return { profile: await readProfile(db, userId) };
-});
+}, { checkTab: false });

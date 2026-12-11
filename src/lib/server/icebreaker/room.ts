@@ -78,5 +78,6 @@ export async function openDeck(
   const saved = await rpc(db, 'set_icebreaker', {
     ...args, p_cards: cards, p_pool: topics ? { topics } : null, p_expected_history: history,
   });
-  return { cards: Array.isArray(saved?.cards) ? saved.cards : cards };
+  if (!Array.isArray(saved?.cards)) throw new HttpError(409, 'icebreaker-changed');
+  return { cards: saved.cards };
 }

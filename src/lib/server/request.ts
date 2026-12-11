@@ -51,12 +51,12 @@ export function route(run: (context: Context) => Promise<unknown>, { checkTab = 
       const user = await authenticatedUser();
       const input = await readInput(request);
       const db = serviceClient();
-      const tabId = request.headers.get('x-mingle-tab');
-      if (checkTab && tabId !== null) {
+      if (checkTab) {
+        const tabId = requireUuid(request.headers.get('x-mingle-tab'), 'tab-id');
         const { data, error } = await db.from('sessions').select('tab_id')
           .eq('user_id', user.id).maybeSingle();
         checkDatabase(error);
-        if (data?.tab_id !== requireUuid(tabId, 'tab-id')) throw new HttpError(409, 'stale-tab');
+        if (data?.tab_id !== tabId) throw new HttpError(409, 'stale-tab');
       }
       const result = await run({ input, userId: user.id, db });
       return NextResponse.json(result ?? { ok: true }, { headers });

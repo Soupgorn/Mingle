@@ -2,6 +2,7 @@
 
 One line per decision or failure, newest first.
 
+- 12 Dec T12: aligned the sprint plan with Design v0.4 and set up two concurrent tracks for two contributors. Firebase tasks remain as history.
 - 12 Dec 03:35 Started T11: document a two-person Agile workflow from pull through PR, based on the user's request.
 - 12 Dec 03:42 T11 review PASS: workflow covers two-person pull-to-draft-PR; design v0.4 copy matches source.
 - 12 Dec 03:44 T11 tester PASS: doc acceptance, exact design copy, and diff check all passed.

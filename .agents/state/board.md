@@ -1,7 +1,10 @@
 # Task board
 
 Status values: WAITING, READY, IN PROGRESS, DONE, BLOCKED, FAIL.
-Spec: `docs/spec.md`
+Current design: [Design v0.4](../../docs/design-v0.4.md)
+Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
+
+Sprint work starts with the shared contract in the plan. The next parallel pair is A on S1-A1 and B on S2-B0. This board retains the Firebase task history below. T1–T10 are from [spec v0.1](../../docs/spec.md) and do not apply to v0.4.
 
 | ID | Task | Role | Status | Depends | Branch |
 | --- | --- | --- | --- | --- | --- |
@@ -16,7 +19,7 @@ Spec: `docs/spec.md`
 | T9 | Two-browser run of the demo path + edge cases | tester | WAITING | T5 T6 | - |
 | T10 | First deploy (needs user approval + Firebase project) | devops | WAITING | T9 | - |
 | T11 | Document the two-person pull-to-PR workflow | builder | DONE | - | codex/t11-agile-workflow |
+| T12 | Document two concurrent v0.4 sprints | builder | DONE | - | codex/t12-sprint-plan |
 
-Demo path: 2 browsers enter as guests -> tick 18+ -> same scene + shared interest -> matched
--> chat both ways -> draw deck, send a card -> one leaves -> other sees "อีกฝั่งออกไปแล้ว".
+Demo path: 2 desktop sessions sign in with Google -> confirm 18+ -> same scene and shared interest -> matched -> chat both ways -> one leaves -> the other sees the departure. Use the sprint plan for the remaining demo checks.
 Last good build: (none)

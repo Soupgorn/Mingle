@@ -1,3 +1,7 @@
 # Log
 
 One line per decision or failure, newest first.
+
+- 12 Dec 00:30 Dispatched T1-T3. Building on the emulator until the Firebase project ID arrives.
+- 12 Dec 00:30 Install of grill-me/grilling via npx was denied by the permission system; left to the user.
+- 12 Dec 00:28 Repo is origin seawachi/ywc21-project (public). Nothing pushed.

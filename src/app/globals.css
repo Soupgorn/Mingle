@@ -203,6 +203,12 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .message small { color: #624975; }
 .message p { background: #efe4f7; border-radius: 2px 12px 12px; padding: 8px 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .message.mine p { background: #ebdfcc; border-radius: 12px 2px 12px 12px; }
+.character.frame-1 > strong { box-shadow: 0 0 0 2px #8b69aa; }
+.character.frame-2 > strong { box-shadow: 0 0 0 2px #c5765d; }
+.character.frame-3 > strong { box-shadow: 0 0 0 2px #528e83; }
+.message.bubble-1 p { background: #efe4f7; }
+.message.bubble-2 p { background: #ffe0d0; }
+.message.bubble-3 p { background: #d4ede4; }
 .message.deck-message p { background: #ffdeb1; }
 .deck-label { display: block; font-weight: 700; font-size: .82rem; }
 .compose { display: flex; gap: 8px; }

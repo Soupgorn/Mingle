@@ -119,7 +119,7 @@ export function Chat({ roomId }: { roomId: string }) {
       setSlot(clientSlot)
       setEndedOwn(Boolean(membership.left_at))
       const partner = clientSlot === 'a' ? 'b' : 'a'
-      roomChannel = client.channel('room:' + roomId, { config: { presence: { key: clientSlot } } })
+      roomChannel = client.channel('room:' + roomId, { config: { private: true, presence: { key: clientSlot } } })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: 'id=eq.' + roomId }, ({ new: row }) => updateRoom(row as Room))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'room_id=eq.' + roomId }, ({ new: row }) => {
           if (active) setMessages(current => current.some(message => message.id === row.id) ? current : [...current, row as Message])
@@ -246,6 +246,7 @@ export function Chat({ roomId }: { roomId: string }) {
   const other = slot === 'a' ? room.b_alias : room.a_alias
   const blocked = ended || endedOwn
   const afk = slot === 'a' ? room.b_afk : room.a_afk
+  const ownAfk = slot === 'a' ? room.a_afk : room.b_afk
   const peerReason = slot === 'a' ? room.b_exit_reason : room.a_exit_reason
   const ownReason = slot === 'a' ? room.a_exit_reason : room.b_exit_reason
   const stageScene = scenes.find(scene => scene.id === room.location)
@@ -268,12 +269,17 @@ export function Chat({ roomId }: { roomId: string }) {
         {endedOwn ? ownReason === 'afk' ? 'คุณออกจากห้องเนื่องจากไม่มีกิจกรรม' : 'คุณออกจากห้องแล้ว'
           : ended ? peerReason === 'afk' ? other + ' ออกจากห้องเพราะไม่มีกิจกรรม' : 'อีกฝ่ายออกจากห้องแล้ว'
           : offline ? 'คู่สนทนาหลุดจากการเชื่อมต่อ กำลังรอให้กลับมา' : typing ? other + ' กำลังพิมพ์…' : reportStatus}
+        {ownAfk && !blocked && <p>พิมพ์หรือส่งข้อความเพื่อให้ห้องยังเปิดอยู่</p>}
       </div>
       <div className="message-log" role="log" aria-label="ประวัติในห้องสนทนา" tabIndex={0}>
-        {messages.map(message => <div className={'message ' + (message.sender === slot ? 'mine' : 'other') + (message.kind === 'deck' ? ' deck-message' : '')} key={message.id}>
-          <small>{message.sender === partner ? other : 'คุณ'}</small>
-          <p>{message.kind === 'deck' && <span className="deck-label">✦ การ์ดคำถาม</span>}{message.text}</p>
-        </div>)}
+        {messages.map(message => {
+          const own = message.sender === slot
+          const bubble = (own ? mineAvatar : otherAvatar)?.bubble?.slice(-1)
+          return <div className={'message ' + (own ? 'mine' : 'other') + (message.kind === 'deck' ? ' deck-message' : '') + (bubble ? ' bubble-' + bubble : '')} key={message.id}>
+            <small>{message.sender === partner ? other : 'คุณ'}</small>
+            <p>{message.kind === 'deck' && <span className="deck-label">✦ การ์ดคำถาม</span>}{message.text}</p>
+          </div>
+        })}
         <div ref={endOfLog} />
       </div>
       {error && <p role="alert" className="error">{error}</p>}

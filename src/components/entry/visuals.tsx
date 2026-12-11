@@ -10,7 +10,8 @@ export function TopBar() {
 
 export function Character({ name, avatar, small = false }: { name: string; avatar: Avatar | null; small?: boolean }) {
   const tone = avatar?.outfit?.slice(-1) ?? '1'
-  return <div className={small ? 'character mini' : 'character'}>
+  const frame = avatar?.frame?.slice(-1) ?? '0'
+  return <div className={'character frame-' + frame + (small ? ' mini' : '')}>
     <div className={'buddy tone-' + tone} aria-hidden="true">
       {avatar?.hat && <span className="buddy-hat">{avatar.hat.endsWith('2') ? '✦' : avatar.hat.endsWith('3') ? '☾' : '✿'}</span>}
       <span className="buddy-face"><i /><i /><b /></span>

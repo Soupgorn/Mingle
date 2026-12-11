@@ -13,7 +13,7 @@ export const GET = route(async ({ db, request, userId }) => {
   if (!/^\d{1,19}$/.test(after) || BigInt(after) > BigInt('9223372036854775807')) {
     throw new HttpError(422, 'invalid-after');
   }
-  return rpc(db, 'group_room_action', { p_user: userId, p_room: roomId, p_action: 'read', p_after: after });
+  return rpc(db, 'group_room_read_with_kind', { p_user: userId, p_room: roomId, p_after: after });
 });
 
 export const POST = route(async ({ db, input, userId }) => {

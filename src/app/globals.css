@@ -228,6 +228,15 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-dialog form { display: grid; gap: 8px; }
 .dialog-actions { display: flex; gap: 7px; justify-content: end; margin-top: 10px; }
 .device-notice { display: none; }
+.daily-quest { display: grid; gap: 10px; margin: 0 0 22px; padding: 17px; border: 1px solid #d9cce2; border-radius: 16px; background: #f2eafa; color: var(--ink); }
+.daily-quest-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.daily-quest-heading h2 { font-size: 1.25rem; }
+.daily-quest-heading > strong { color: #684698; white-space: nowrap; }
+.daily-quest-label { color: #705c80; font-size: .78rem; }
+.daily-quest progress { width: 100%; height: 12px; accent-color: #684698; }
+.daily-quest > p { font-size: .86rem; }
+.daily-quest .quest-hint { color: #705c80; }
+.daily-quest .quest-complete a { color: #684698; font-weight: 700; }
 @media (max-width: 1279px) {
   .desktop-shell { display: none; }
   .device-notice { color: var(--paper); padding: 30px 24px; display: grid; gap: 16px; max-width: 480px; margin: 8vh auto; }

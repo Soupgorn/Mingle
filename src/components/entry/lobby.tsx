@@ -8,6 +8,7 @@ import { interests, readOutfit, scenes, type Avatar, type Profile } from '../../
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
 
 type QueueResult = { status: 'waiting' | 'matched'; roomId?: string }
+type DailyQuest = { own: boolean; peer: boolean; complete: boolean; claimed: boolean; reward: number }
 
 export function Lobby() {
   const router = useRouter()
@@ -24,6 +25,8 @@ export function Lobby() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [dailyQuest, setDailyQuest] = useState<DailyQuest | null>(null)
+  const [claimingQuest, setClaimingQuest] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -66,6 +69,14 @@ export function Lobby() {
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }
   }, [router])
+
+  useEffect(() => {
+    if (!profile?.age_confirmed_at) return
+    let active = true
+    void api<DailyQuest>('quest/daily').then(quest => { if (active) setDailyQuest(quest) })
+      .catch(problem => { if (active) setError(errorMessage(problem)) })
+    return () => { active = false }
+  }, [profile])
 
   useEffect(() => {
     if (!profile?.age_confirmed_at) return
@@ -167,6 +178,18 @@ export function Lobby() {
     finally { setBusy(false) }
   }
 
+  async function claimDailyQuest() {
+    setClaimingQuest(true)
+    setError('')
+    try {
+      await api('quest/daily', {})
+      const quest = await api<DailyQuest>('quest/daily')
+      setDailyQuest(quest)
+      setNotice('รับ 300 เหรียญแล้ว ดูยอดใหม่ได้ที่ร้านค้า')
+    } catch (problem) { setError(errorMessage(problem)) }
+    finally { setClaimingQuest(false) }
+  }
+
   const alternate = [...scenes].filter(scene => scene.id !== location && (counts[scene.id] ?? 0) > 0)
     .sort((a, b) => counts[b.id] - counts[a.id])[0]
 
@@ -193,6 +216,14 @@ export function Lobby() {
       {profile && <Link className="quiet-button" href="/settings">ตั้งค่าอวาตาร์</Link>}
     </section>
     <section className="paper">
+      {dailyQuest && <aside className="daily-quest" aria-labelledby="daily-quest-title">
+        <div className="daily-quest-heading"><div><p className="daily-quest-label">เควสประจำวัน</p><h2 id="daily-quest-title">คุยกันครบทั้งคู่</h2></div><strong>+{dailyQuest.reward} เหรียญ</strong></div>
+        <progress value={Number(dailyQuest.own) + Number(dailyQuest.peer)} max={2} aria-label={`ส่งข้อความแล้ว ${Number(dailyQuest.own) + Number(dailyQuest.peer)} จาก 2 คน`} />
+        <p>{dailyQuest.own ? 'คุณส่งข้อความแล้ว' : 'รอคุณส่งข้อความ'} · {dailyQuest.peer ? 'คู่สนทนาส่งข้อความแล้ว' : 'รอคู่สนทนาส่งข้อความ'}</p>
+        {dailyQuest.claimed ? <p className="quest-complete" role="status">รับรางวัลวันนี้แล้ว · <Link href="/shop">ไปร้านค้า</Link></p>
+          : dailyQuest.complete ? <button className="primary" disabled={claimingQuest} onClick={() => void claimDailyQuest()}>{claimingQuest ? 'กำลังรับเหรียญ…' : 'รับ 300 เหรียญ'}</button>
+            : <p className="quest-hint">ส่งข้อความปกติคนละหนึ่งครั้งหลังจับคู่ เพื่อรับรางวัล</p>}
+      </aside>}
       <h1>เริ่มสนทนา</h1>
       {!hasBackend && <p className="preview-note">โหมดตัวอย่าง · แสดงฉากและการ์ดโดยใช้ข้อมูลจำลอง</p>}
       <form onSubmit={event => { event.preventDefault(); void join() }}>

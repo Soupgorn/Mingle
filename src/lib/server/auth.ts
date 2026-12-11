@@ -28,6 +28,8 @@ const expectedDatabaseErrors: Record<string, number> = {
   'item-not-found': 404,
   'already-owned': 409,
   'insufficient-coins': 409,
+  'quest-not-ready': 409,
+  'quest-already-claimed': 409,
 };
 
 export function checkDatabase(error: { message: string } | null): void {

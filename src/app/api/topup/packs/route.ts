@@ -1,3 +1,4 @@
+import { checkDatabase } from '@/lib/server/auth';
 import { route } from '@/lib/server/request';
 
 const packs = [
@@ -6,4 +7,8 @@ const packs = [
   { id: 'pack-700', coins: 700, amount_thb: 199 },
 ];
 
-export const GET = route(async () => ({ packs }));
+export const GET = route(async ({ db, userId }) => {
+  const { data: wallet, error } = await db.from('wallets').select('balance').eq('user_id', userId).maybeSingle();
+  checkDatabase(error);
+  return { packs, balance: wallet?.balance ?? 0 };
+});

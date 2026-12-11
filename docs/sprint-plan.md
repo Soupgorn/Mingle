@@ -80,7 +80,7 @@ A เตรียม schema บน Supabase เสร็จแล้ว งา�
 
 **เป้าหมาย** ให้ผู้ใช้ที่ล็อกอินเห็นยอดเหรียญ ซื้อและใส่ของแต่งตัวได้ เตรียมเติมเหรียญผ่าน Stripe test mode ตาม [Design v0.4](design-v0.4.md#27-coin-top-up--purchase-group-3)
 
-**จุดเริ่มต้น** เริ่มจาก `codex/mingle-sprints` ซึ่งมีโค้ด Sprint 1–3 และเพิ่ม Sprint 4 ใน branch นี้ ฝั่ง A และ B ตกลงรหัสสินค้า ราคา รูปแบบยอดเหรียญ และผลลัพธ์การซื้อก่อนแยกงาน ฝั่ง B เริ่มจากข้อมูลจำลองได้.
+**จุดเริ่มต้น** เริ่มจาก `codex/mingle-sprints` ซึ่งมีโค้ด Sprint 1–3 และเพิ่ม Sprint 4 ใน branch นี้ ฝั่ง A และ B ตกลงรหัสสินค้า ราคา รูปแบบยอดเหรียญ และผลลัพธ์การซื้อก่อนแยกงาน ฝั่ง B เริ่มจากข้อมูลจำลองได้
 
 | ID | คน / นาที | Branch | ไฟล์ที่ถือ | รอ | เกณฑ์รับ |
 | --- | --- | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ A เตรียม schema บน Supabase เสร็จแล้ว งา�
 | S4-B1 | B / 30 | `codex/s4-shop-ui` | `src/app/shop/`, `src/components/shop/` | สัญญาข้อมูล | หน้าร้านแสดงราคา ยอดเหรียญ สินค้าที่มีแล้ว และข้อความเมื่อเหรียญไม่พอ เริ่มด้วยข้อมูลจำลอง แล้วเชื่อม S4-A2 · **DONE LOCALLY** |
 | S4-A2 | A / 30 | `codex/s4-shop-api` | `src/app/api/shop/`, API โปรไฟล์สำหรับใส่ของ | S4-A1 | API ใช้ตัวตนจาก session และราคาจาก catalog ฝั่งเซิร์ฟเวอร์ ใส่ได้เฉพาะของฟรีหรือของที่เป็นเจ้าของ และยังรองรับอวาตาร์เดิม · **DONE LOCALLY** |
 | S4-A3 | A / 40 | `codex/s4-stripe-backend` | `src/app/api/topup/`, `src/app/api/stripe/` | S4-A1 และเจ้าของตั้งค่า Stripe test mode | สร้าง Checkout จากแพ็กที่กำหนดฝั่งเซิร์ฟเวอร์ ตรวจลายเซ็นและสถานะการชำระเงินก่อนเพิ่มยอด การส่ง webhook ซ้ำเพิ่มยอดเพียงครั้งเดียว · **CODE AND DB READY; TEST MODE PENDING STRIPE KEYS** |
-| S4-B2 | B / 25 | `codex/s4-topup-ui` | `src/app/topup/` | สัญญาข้อมูลจาก S4-A3 | แสดงแพ็ก ฿35 / 100, ฿99 / 330 และ ฿199 / 700 เหรียญ หลังกลับจาก Checkout ให้แสดงว่ารอยืนยันจนกว่ายอดจากเซิร์ฟเวอร์จะอัปเดต · **INTEGRATION IN PROGRESS** |
+| S4-B2 | B / 25 | `codex/s4-topup-ui` | `src/app/topup/` | สัญญาข้อมูลจาก S4-A3 | แสดงแพ็ก ฿35 / 100, ฿99 / 330 และ ฿199 / 700 เหรียญ หลังกลับจาก Checkout ให้แสดงว่ารอยืนยันจนกว่ายอดจากเซิร์ฟเวอร์จะอัปเดต · **DONE LOCALLY** status endpoint ยืนยันแล้ว UI อัปเดตยอดและแจ้ง timeout พร้อมปุ่มลองใหม่ |
 
 **ลำดับส่งงาน** งานในเครื่องเริ่มได้ระหว่างรอ Sprint 3 ก่อนเพิ่ม migration บน Supabase ให้เทียบประวัติที่บันทึกผ่าน MCP กับไฟล์ใน repo เพราะเลขเวอร์ชันต่างกัน · **DONE:** ตรวจพบ 9 migrations เดิมและไม่มีตารางร้านค้า จากนั้นใช้ migrations `shop_wallet` และ `stripe_topup` แล้ว; ขณะนี้มี 11 migrations และตารางใหม่ทั้ง 5 เปิด RLS. ก่อนเปิดเติมเหรียญ ให้เจ้าของตั้ง `STRIPE_SECRET_KEY` และ `STRIPE_WEBHOOK_SECRET` สำหรับ test mode พร้อมตั้ง webhook ปลายทาง `/api/stripe/webhook` และยืนยัน Google OAuth กับ Terms ที่ครอบคลุมเหรียญ งาน Cloudflare ยังพักอยู่ตามคำขอ
 

@@ -1,9 +1,21 @@
 export const scenes = [
-  { id: 'cafe', name: 'คาเฟ่', note: 'คุยสบาย ๆ', icon: '☕' },
+  { id: 'cafe', name: 'คาเฟ่', note: 'คุยสนุก', icon: '☕' },
+  { id: 'garden', name: 'สวน', note: 'คุยทั่วไป', icon: '🌳' },
+  { id: 'football', name: 'สนามบอล', note: 'ไร้สาระ', icon: '⚽' },
+  { id: 'sea', name: 'ทะเล', note: 'หนักใจ', icon: '🌊' },
+] as const
+
+export const legacyScenes = [
   { id: 'beach', name: 'ชายหาด', note: 'ผ่อนคลาย', icon: '🏝️' },
   { id: 'library', name: 'ห้องสมุด', note: 'เงียบสงบ', icon: '📚' },
   { id: 'rooftop', name: 'ดาดฟ้า', note: 'ชมแสงเมือง', icon: '🌙' },
 ] as const
+
+export function sceneDetails(location: string) {
+  return scenes.find(scene => scene.id === location) ??
+    legacyScenes.find(scene => scene.id === location) ??
+    { id: location, name: 'ห้องพูดคุย', note: 'คุยสบาย ๆ', icon: '💬' }
+}
 
 export const interests = [
   ['music', 'เพลง'], ['movies', 'หนังและซีรีส์'], ['games', 'เกม'], ['sports', 'กีฬา'],

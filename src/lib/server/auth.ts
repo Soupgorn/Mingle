@@ -20,6 +20,7 @@ const expectedDatabaseErrors: Record<string, number> = {
   'spam': 422,
   'invalid-card': 409,
   'not-waiting': 409,
+  'too-early': 409,
   'already-queued': 409,
   'in-room': 409,
   'banned': 403,

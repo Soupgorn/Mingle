@@ -1,0 +1,22 @@
+import Link from 'next/link'
+import type { Avatar } from '../../lib/client/model'
+
+export function TopBar() {
+  return <header className="topbar">
+    <Link href="/" className="brand" aria-label="mingle หน้าหลัก"><span aria-hidden="true">✿</span> mingle</Link>
+    <nav aria-label="เมนูหลัก"><Link href="/settings">ตั้งค่า</Link><Link href="/terms">ข้อกำหนด</Link></nav>
+  </header>
+}
+
+export function Character({ name, avatar, small = false }: { name: string; avatar: Avatar | null; small?: boolean }) {
+  const tone = avatar?.outfit?.slice(-1) ?? '1'
+  return <div className={small ? 'character mini' : 'character'}>
+    <div className={'buddy tone-' + tone} aria-hidden="true">
+      {avatar?.hat && <span className="buddy-hat">{avatar.hat.endsWith('2') ? '✦' : avatar.hat.endsWith('3') ? '☾' : '✿'}</span>}
+      <span className="buddy-face"><i /><i /><b /></span>
+      <span className="buddy-body"><span>✦</span></span>
+      <span className="buddy-feet" />
+    </div>
+    <strong>{name}</strong>
+  </div>
+}

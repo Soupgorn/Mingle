@@ -8,8 +8,10 @@ import { api, browserClient, errorMessage, hasBackend } from '../../lib/client/s
 import { Character, TopBar } from '../entry/visuals'
 
 type Member = { id: string; alias: string; avatar: Avatar | null; active: boolean }
-type Message = { id: string | number; userId: string; text: string; createdAt: string }
+type Message = { id: string | number; userId: string; text: string; createdAt: string; kind?: 'text' | 'icebreaker' }
 type Room = { status: 'active' | 'ended' | 'left'; members: Member[]; messages: Message[]; selfId: string }
+type Quest = { ownProgress: boolean; ownTarget: number; completedMembers: number; totalMembers: number; canClaim: boolean; claimed: boolean; reward: number }
+type IcebreakerCard = { id: string; text: string; source: string }
 type Moderation = { member: Member; action: 'block' | 'report' }
 const reasons = [
   ['abusive', 'คุกคามหรือใช้ถ้อยคำไม่เหมาะสม'],
@@ -27,11 +29,33 @@ export function GroupChat({ roomId }: { roomId: string }) {
   const [error, setError] = useState('')
   const [connectionError, setConnectionError] = useState('')
   const [notice, setNotice] = useState('')
+  const [quest, setQuest] = useState<Quest | null>(null)
+  const [cards, setCards] = useState<IcebreakerCard[]>([])
+  const [refreshingCards, setRefreshingCards] = useState(false)
+  const [claimingQuest, setClaimingQuest] = useState(false)
+  const [balance, setBalance] = useState<number | null>(null)
   const [moderation, setModeration] = useState<Moderation | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const log = useRef<HTMLOListElement>(null)
   const stayAtEnd = useRef(true)
   const lastMessage = room?.messages.at(-1)?.id
+
+  useEffect(() => {
+    let active = true
+    let timer: ReturnType<typeof setTimeout>
+    async function load() {
+      try {
+        const [nextQuest, icebreakers] = await Promise.all([
+          api<Quest>('group/quest?roomId=' + encodeURIComponent(roomId)),
+          api<{ cards: IcebreakerCard[] }>('group/icebreaker?roomId=' + encodeURIComponent(roomId)),
+        ])
+        if (active) { setQuest(nextQuest); setCards(icebreakers.cards) }
+      } catch (problem) { if (active) setError(errorMessage(problem)) }
+      finally { if (active) timer = setTimeout(load, 10000) }
+    }
+    void load()
+    return () => { active = false; clearTimeout(timer) }
+  }, [roomId])
 
   useEffect(() => {
     let active = true
@@ -108,6 +132,36 @@ export function GroupChat({ roomId }: { roomId: string }) {
     }
   }
 
+  async function claimQuest() {
+    setClaimingQuest(true); setError(''); setNotice('')
+    try {
+      const result = await api<{ claim: { balance: number; reward: number } }>('group/quest', { roomId })
+      setBalance(result.claim.balance)
+      const updated = await api<Quest>('group/quest?roomId=' + encodeURIComponent(roomId))
+      setQuest(updated)
+      setNotice(`รับ ${result.claim.reward} เหรียญแล้ว · ยอดคงเหลือ ${result.claim.balance.toLocaleString('th-TH')} เหรียญ`)
+    } catch (problem) { setError(errorMessage(problem)) }
+    finally { setClaimingQuest(false) }
+  }
+
+  async function refreshCards() {
+    setRefreshingCards(true); setError('')
+    try {
+      const updated = await api<{ cards: IcebreakerCard[] }>('group/icebreaker', { roomId, action: 'refresh' })
+      setCards(updated.cards)
+    } catch (problem) { setError(errorMessage(problem)) }
+    finally { setRefreshingCards(false) }
+  }
+
+  async function sendCard(card: IcebreakerCard) {
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await api('group/icebreaker/answer', { roomId, cardId: card.id })
+      setNotice('ส่งการ์ดคำถามในกลุ่มแล้ว')
+    } catch (problem) { setError(errorMessage(problem)) }
+    finally { setBusy(false) }
+  }
+
   return <><TopBar /><main className="shell group-room">
     <section className="paper group-chat" aria-labelledby="group-title">
       <header className="group-room-header">
@@ -117,6 +171,13 @@ export function GroupChat({ roomId }: { roomId: string }) {
           : <Link href="/lobby">กลับล็อบบี้</Link>}
       </header>
       {!room && !connectionError && <p role="status">กำลังเปิดห้อง…</p>}
+      {quest && <article className="group-quest" aria-labelledby="group-quest-title">
+        <header><div><p className="daily-quest-label">ภารกิจประจำวันของกลุ่ม</p><h2 id="group-quest-title">ทักทายกลุ่ม รับ {quest.reward} เหรียญ</h2></div><strong>{quest.completedMembers}/{quest.totalMembers} คน</strong></header>
+        <p>ความคืบหน้าของคุณ: {quest.ownProgress ? 'ส่งข้อความแล้ว' : 'ส่งข้อความปกติอย่างน้อย 1 ข้อความ'}</p>
+        <progress value={quest.ownProgress ? 1 : 0} max={quest.ownTarget} aria-label="ความคืบหน้าภารกิจของคุณ" />
+        {quest.claimed ? <p>รับรางวัลแล้ววันนี้{balance !== null && ` · ยอดคงเหลือ ${balance.toLocaleString('th-TH')} เหรียญ`}</p>
+          : <button className="primary" disabled={!quest.canClaim || claimingQuest || room?.status !== 'active'} onClick={() => void claimQuest()}>{claimingQuest ? 'กำลังรับรางวัล…' : quest.canClaim ? 'รับรางวัล' : 'รอให้สมาชิกทุกคนส่งข้อความ'}</button>}
+      </article>}
       {room && room.status !== 'active' && <p role="status">การสนทนาสิ้นสุดแล้ว</p>}
       {connectionError && <p role="alert" className="error">{connectionError}</p>}
       {room && <ol className="group-log" ref={log} aria-label="ข้อความในกลุ่ม" aria-live="polite" aria-relevant="additions" onScroll={event => {
@@ -125,6 +186,7 @@ export function GroupChat({ roomId }: { roomId: string }) {
       }}>
         {room.messages.map(message => <li key={message.id} className={message.userId === room.selfId ? 'group-own-message' : undefined}>
           <strong>{message.userId === room.selfId ? 'คุณ' : room.members.find(member => member.id === message.userId)?.alias ?? 'สมาชิก'}</strong>
+          {message.kind === 'icebreaker' && <span className="icebreaker-message-tag">การ์ดชวนคุย</span>}
           <p>{message.text}</p>
         </li>)}
       </ol>}
@@ -136,6 +198,11 @@ export function GroupChat({ roomId }: { roomId: string }) {
         <input id="group-message" value={text} onChange={event => setText(event.target.value)} maxLength={500} />
         <button className="primary" disabled={busy || !text.trim()}>ส่ง</button>
       </form>}
+      {room?.status === 'active' && <section className="icebreaker-panel" aria-labelledby="icebreaker-title">
+        <header><div><p className="daily-quest-label">คำถามที่ใช้ร่วมกันในห้อง</p><h2 id="icebreaker-title">การ์ดชวนคุย</h2></div><button type="button" disabled={refreshingCards || busy} onClick={() => void refreshCards()}>{refreshingCards ? 'กำลังสุ่ม…' : 'สุ่มการ์ดใหม่'}</button></header>
+        {cards.length ? <ul>{cards.map(card => <li key={card.id}><article><p>{card.text}</p><button type="button" disabled={busy} onClick={() => void sendCard(card)}>ส่งการ์ดนี้ในแชต</button></article></li>)}</ul> : <p role="status">กำลังโหลดการ์ดคำถาม…</p>}
+        <p className="icebreaker-note">การ์ดคำถามจะไม่ถูกนับเป็นความคืบหน้าภารกิจ</p>
+      </section>}
       {notice && <p role="status">{notice}</p>}
       {!moderation && error && <p role="alert" className="error">{error}</p>}
     </section>

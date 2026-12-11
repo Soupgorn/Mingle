@@ -2,6 +2,9 @@
 
 One line per decision or failure, newest first.
 
+- 12 Dec: started both v0.4 sprints on local integration and task branches after reverting the earlier Sprint 2-only work. SQL, API and UI use a shared profile, queue, room membership and message contract.
+- 12 Dec: integrated both sprint lanes, fixed review findings around card persistence and stale rooms, verified local migrations and preview interactions. The Google OAuth demo and owner review of Terms are pending.
+
 - 12 Dec T12: aligned the sprint plan with Design v0.4 and set up two concurrent tracks for two contributors. Firebase tasks remain as history.
 - 12 Dec 03:35 Started T11: document a two-person Agile workflow from pull through PR, based on the user's request.
 - 12 Dec 03:42 T11 review PASS: workflow covers two-person pull-to-draft-PR; design v0.4 copy matches source.

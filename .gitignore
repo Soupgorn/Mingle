@@ -3,3 +3,11 @@ node_modules/
 .env
 .env.*
 !.env.example
+.next/
+.open-next/
+.wrangler/
+.dev.vars*
+*.tsbuildinfo
+next-env.d.ts
+supabase/.branches/
+supabase/.temp/

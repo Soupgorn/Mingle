@@ -4,7 +4,17 @@ Status values: WAITING, READY, IN PROGRESS, DONE, BLOCKED, FAIL.
 Current design: [Design v0.4](../../docs/design-v0.4.md)
 Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
 
-Sprint work starts with the shared contract in the plan. The next parallel pair is A on S1-A1 and B on S2-B0. This board retains the Firebase task history below. T1–T10 are from [spec v0.1](../../docs/spec.md) and do not apply to v0.4.
+Current implementation follows Design v0.4. The three code paths work in isolated task branches, with `codex/mingle-sprints` as the local integration branch.
+
+| Work | Sprint items | Status | Branch |
+| --- | --- | --- | --- |
+| Next.js / OpenNext setup | S1-B1 | DONE locally | codex/mingle-sprints |
+| Schema, RLS, atomic matching, moderation, room lifecycle | S1-A1, S1-A3, S1-A4, S2-A1, S2-A2, S2-A3 | DONE locally | codex/sprint-data |
+| Profile, queue, room and safety routes, icebreakers | S1-A2, S1-A3, S1-A4, S2-A1, S2-A2, S2-A3 | Integrated; two-account verification pending | codex/sprint-api |
+| Login, lobby, chat, safety and icebreaker UI | S1-B2, S1-B3, S2-B1, S2-B2 | Integrated; live verification and Terms review pending | codex/sprint-web |
+| Draft Terms and two-account demo checklist | S2-B0 | DONE | codex/mingle-sprints |
+
+T1–T10 below are from [spec v0.1](../../docs/spec.md) and do not apply to v0.4.
 
 | ID | Task | Role | Status | Depends | Branch |
 | --- | --- | --- | --- | --- | --- |

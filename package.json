@@ -7,6 +7,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "npm run test:server && npm run test:data",
+    "test:server": "node --test tests/server/*.test.mjs",
+    "test:data": "node supabase/tests/data.mjs",
     "build:worker": "opennextjs-cloudflare build",
     "preview": "npm run build:worker && opennextjs-cloudflare preview"
   },
@@ -23,6 +26,7 @@
     "wrangler": "^4.173.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

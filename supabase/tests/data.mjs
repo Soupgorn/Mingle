@@ -15,6 +15,14 @@ try {
     $$;
     grant usage on schema auth to authenticated;
     create publication supabase_realtime;
+    create schema realtime;
+    create table realtime.messages (topic text, extension text);
+    create function realtime.topic() returns text language sql stable as $$
+      select nullif(current_setting('realtime.topic', true),'')
+    $$;
+    alter table realtime.messages enable row level security;
+    grant usage on schema realtime to authenticated;
+    grant select, insert on realtime.messages to authenticated;
   `);
   const migrationDir = new URL('../migrations/', import.meta.url);
   // The embedded PostgreSQL build has no pg_cron worker. Call both jobs directly below.
@@ -53,6 +61,19 @@ try {
   assert.equal((await db.query('select id from rooms')).rows.length,0);
   await db.exec('reset role');
   console.log('PASS authenticated matching, room recovery and member isolation');
+  const topic = 'room:' + match.roomId;
+  const joinTopic = () => db.query("select set_config('realtime.topic',$1,false)",[topic]);
+  await assume(a);
+  await joinTopic();
+  await db.query("insert into realtime.messages values ($1,'presence')",[topic]);
+  assert.equal((await db.query('select topic from realtime.messages')).rows.length,1);
+  await db.exec('reset role');
+  await assume(c);
+  await joinTopic();
+  assert.equal((await db.query('select topic from realtime.messages')).rows.length,0);
+  await assert.rejects(db.query("insert into realtime.messages values ($1,'broadcast')",[topic]),/row-level security/);
+  await db.exec('reset role');
+  console.log('PASS private Realtime topic membership policies');
   const send = (id, text) => rpc('select send_message($1,$2,$3) result', [id, match.roomId, text]);
   await assert.rejects(send(c,'outsider'),/not-member/);
   assert.equal((await send(a,'hello')).sender,'a');
@@ -67,6 +88,14 @@ try {
   assert.equal((await db.query('select id from messages')).rows.length,0);
   await db.exec('reset role');
   console.log('PASS bidirectional send, membership and atomic send limits');
+  await db.query("update room_members set last_seen=now()-interval '61 seconds' where user_id=$1",[a]);
+  await assert.rejects(send(a,'cannot revive sender'),/not-member/);
+  await assert.rejects(send(b,'cannot send to offline peer'),/peer-left/);
+  await db.query("update room_members set last_seen=now(),last_active=now()-interval '10 minutes' where user_id=$1",[a]);
+  await assert.rejects(send(a,'cannot revive idle sender'),/not-member/);
+  await assert.rejects(send(b,'cannot send to idle peer'),/peer-left/);
+  await db.query('update room_members set last_active=now() where user_id=$1',[a]);
+  console.log('PASS send deadlines before scheduled sweep');
   const report = () => rpc("select report_peer($1,$2,'reporter-hash','reported-hash','spam',null) result", [a,match.roomId]);
   await report();
   await report();
@@ -113,6 +142,9 @@ try {
   await assert.rejects(db.query('select pool from room_icebreaker_pools'),/permission denied/);
   await db.exec('reset role');
   const pick = (id,text) => rpc('select send_icebreaker($1,$2,$3,$4) result',[c,cardsRoom.roomId,id,text]);
+  await db.query("update room_members set last_seen=now()-interval '61 seconds' where user_id=$1",[a]);
+  await assert.rejects(pick('one','Favourite book?'),/peer-left/);
+  await db.query('update room_members set last_seen=now() where user_id=$1',[a]);
   await assert.rejects(pick('more','More'),/invalid-card/);
   await assert.rejects(pick('one','Changed'),/invalid-card/);
   assert.equal((await pick('one','Favourite book?')).kind,'deck');

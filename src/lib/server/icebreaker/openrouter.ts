@@ -9,7 +9,12 @@ function clean(value: unknown): string | null {
 }
 
 function parseTopics(content: string, history: string[]): Topic[] | null {
-  const parsed: unknown = JSON.parse(content);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return null;
+  }
   if (!parsed || typeof parsed !== 'object' || !('topics' in parsed) ||
     !Array.isArray(parsed.topics) || parsed.topics.length !== 2) return null;
 
@@ -49,11 +54,28 @@ export async function generateTopics(
         ],
       }),
     });
-    if (!response.ok) return null;
-    const result = await response.json() as { choices?: Array<{ message?: { content?: unknown } }> };
+    if (!response.ok) {
+      console.warn('[icebreaker-ai] provider-http-failure', { status: response.status });
+      return null;
+    }
+    let result: { choices?: Array<{ message?: { content?: unknown } }> };
+    try {
+      result = await response.json() as typeof result;
+    } catch {
+      console.warn('[icebreaker-ai] invalid-output');
+      return null;
+    }
     const content = result.choices?.[0]?.message?.content;
-    return typeof content === 'string' ? parseTopics(content, history) : null;
-  } catch {
+    if (typeof content !== 'string') {
+      console.warn('[icebreaker-ai] invalid-output');
+      return null;
+    }
+    const topics = parseTopics(content, history);
+    if (!topics) console.warn('[icebreaker-ai] invalid-output');
+    return topics;
+  } catch (error) {
+    const timedOut = error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name);
+    console.warn(timedOut ? '[icebreaker-ai] timeout' : '[icebreaker-ai] network-error');
     return null;
   }
 }

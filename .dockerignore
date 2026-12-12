@@ -1,0 +1,14 @@
+.git
+.github
+.next
+.open-next
+.wrangler
+.dev.vars*
+node_modules
+.env
+.env.*
+!.env.example
+fnox.toml
+*.pem
+supabase/.temp
+supabase/.branches

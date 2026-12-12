@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Character, TopBar } from './visuals'
-import { interests, readOutfit, scenes, type Avatar, type Profile } from '../../lib/client/model'
+import { interests, legacyScenes, readOutfit, sceneDetails, scenes, type Avatar, type Profile } from '../../lib/client/model'
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
 
 type QueueResult = { status: 'waiting' | 'matched'; roomId?: string }
@@ -31,6 +31,7 @@ export function Lobby() {
   const [error, setError] = useState('')
   const [dailyQuest, setDailyQuest] = useState<DailyQuest | null>(null)
   const [claimingQuest, setClaimingQuest] = useState(false)
+  const [balance, setBalance] = useState<number | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -38,7 +39,7 @@ export function Lobby() {
     setOutfit(savedOutfit)
     try {
       const saved = JSON.parse(sessionStorage.getItem('mingle-choices') ?? 'null')
-      if (saved && scenes.some(scene => scene.id === saved.location) && Array.isArray(saved.topics)) {
+      if (saved && [...scenes, ...legacyScenes].some(scene => scene.id === saved.location) && Array.isArray(saved.topics)) {
         setLocation(saved.location)
         setTopics(saved.topics)
       }
@@ -54,13 +55,14 @@ export function Lobby() {
       }
       const { profile } = await api<{ profile: Profile }>('profile/init', { avatar: savedOutfit })
       await api('session', { tabId: tabId() })
+      void api<{ balance: number }>('shop').then(wallet => { if (alive) setBalance(wallet.balance) }).catch(() => {})
       if (alive) {
         setProfile(profile)
         localStorage.removeItem('mingle-outfit')
       }
       if (alive && profile.age_confirmed_at && new URLSearchParams(window.location.search).has('again')) {
         const choices = JSON.parse(sessionStorage.getItem('mingle-choices') ?? 'null')
-        if (choices && scenes.some(scene => scene.id === choices.location) && choices.topics?.length) {
+        if (choices && [...scenes, ...legacyScenes].some(scene => scene.id === choices.location) && choices.topics?.length) {
           const result = await api<QueueResult>('queue/join', { location: choices.location, interests: choices.topics })
           if (!alive) return
           if (result.status === 'matched' && result.roomId) router.replace('/chat/' + result.roomId)
@@ -220,7 +222,8 @@ export function Lobby() {
     setClaimingQuest(true)
     setError('')
     try {
-      await api('quest/daily', {})
+      const result = await api<{ claim: { balance: number } }>('quest/daily', {})
+      setBalance(result.claim.balance)
       const quest = await api<DailyQuest>('quest/daily')
       setDailyQuest(quest)
       setNotice('รับ 300 เหรียญแล้ว ดูยอดใหม่ได้ที่ร้านค้า')
@@ -228,16 +231,18 @@ export function Lobby() {
     finally { setClaimingQuest(false) }
   }
 
+  const currentScene = sceneDetails(location)
+  const visibleScenes = scenes.some(scene => scene.id === location) ? scenes : [...scenes, currentScene]
   const alternate = [...scenes].filter(scene => scene.id !== location && (counts[scene.id] ?? 0) > 0)
     .sort((a, b) => counts[b.id] - counts[a.id])[0]
 
-  if (loading || (hasBackend && !profile)) return <><TopBar /><main className="shell paper standalone">
+  if (loading || (hasBackend && !profile)) return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} /><main className="shell paper standalone">
     <h1>{loading ? 'กำลังเปิดห้องรับรอง…' : 'เปิดห้องรับรองไม่ได้'}</h1>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     {!loading && <Link href="/">กลับหน้าหลัก</Link>}
-  </main></>
+  </main></div>
 
-  if (profile && !profile.age_confirmed_at) return <><TopBar /><main className="shell paper standalone">
+  if (profile && !profile.age_confirmed_at) return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} /><main className="shell paper standalone">
     <h1>ยืนยันอายุก่อนเริ่มแชต</h1>
     <p>ระบบใช้ AI ช่วยคิดการ์ดคำถาม คุณปิด AI ได้ในหน้าตั้งค่า อ่านเพิ่มเติมใน <Link href="/terms">ข้อกำหนดและความเป็นส่วนตัว</Link></p>
     <form onSubmit={event => { event.preventDefault(); if (checked) void confirmAge() }}>
@@ -245,28 +250,28 @@ export function Lobby() {
       <button className="primary" disabled={!checked || busy}>เข้าห้องรับรอง</button>
     </form>
     {error && <p role="alert" className="error">{error}</p>}
-  </main></>
+  </main></div>
 
-  return <><TopBar /><main className="shell pair-layout">
-    <section className={'stage scene-' + location}>
-      <div className="stage-decoration" aria-hidden="true">{scenes.find(scene => scene.id === location)?.icon}</div>
-      <Character name={profile?.alias ?? 'ตัวละครของคุณ'} avatar={profile?.avatar ?? outfit} />
-      {profile && <Link className="quiet-button" href="/settings">ตั้งค่าอวาตาร์</Link>}
-    </section>
-    <section className="paper">
-      {dailyQuest && <aside className="daily-quest" aria-labelledby="daily-quest-title">
-        <div className="daily-quest-heading"><div><p className="daily-quest-label">เควสประจำวัน</p><h2 id="daily-quest-title">คุยกันครบทั้งคู่</h2></div><strong>+{dailyQuest.reward} เหรียญ</strong></div>
+  return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} /><main className="lobby-layout">
+    <section className={'lobby-room scene-' + location} aria-label={`ห้อง${currentScene.name}`}>
+      <div className="lobby-room-art" aria-hidden="true" />
+      <div className="lobby-room-character"><Character name={profile?.alias ?? 'ตัวละครของคุณ'} avatar={profile?.avatar ?? outfit} /></div>
+      <div className="lobby-shortcuts" aria-label="ทางลัด"><Link href="/settings" className="shortcut wardrobe-shortcut">แต่งตัว</Link><Link href="/shop" className="shortcut shop-shortcut">ร้านค้า</Link></div>
+      {dailyQuest && <aside className="daily-quest lobby-quest" aria-labelledby="daily-quest-title">
+        <div className="daily-quest-heading"><div><p className="daily-quest-label">เควสประจำวัน</p><h2 id="daily-quest-title">คุยกันครบทั้งคู่</h2></div><strong><span className="quest-coin" aria-hidden="true" /> +{dailyQuest.reward} เหรียญ</strong></div>
         <progress value={Number(dailyQuest.own) + Number(dailyQuest.peer)} max={2} aria-label={`ส่งข้อความแล้ว ${Number(dailyQuest.own) + Number(dailyQuest.peer)} จาก 2 คน`} />
         <p>{dailyQuest.own ? 'คุณส่งข้อความแล้ว' : 'รอคุณส่งข้อความ'} · {dailyQuest.peer ? 'คู่สนทนาส่งข้อความแล้ว' : 'รอคู่สนทนาส่งข้อความ'}</p>
         {dailyQuest.claimed ? <p className="quest-complete" role="status">รับรางวัลวันนี้แล้ว · <Link href="/shop">ไปร้านค้า</Link></p>
           : dailyQuest.complete ? <button className="primary" disabled={claimingQuest} onClick={() => void claimDailyQuest()}>{claimingQuest ? 'กำลังรับเหรียญ…' : 'รับ 300 เหรียญ'}</button>
             : <p className="quest-hint">ส่งข้อความปกติคนละหนึ่งครั้งหลังจับคู่ เพื่อรับรางวัล</p>}
       </aside>}
+    </section>
+    <section className="paper lobby-panel">
       <h1>เริ่มสนทนา</h1>
       {!hasBackend && <p className="preview-note">โหมดตัวอย่าง · แสดงฉากและการ์ดโดยใช้ข้อมูลจำลอง</p>}
       <form onSubmit={event => { event.preventDefault(); void join() }}>
         <fieldset disabled={Boolean(joined) || groupWaiting || busy}>
-          <legend>จำนวนคน</legend>
+          <legend>รูปแบบสนทนา</legend>
           <div className="group-choices">
             <label><input type="radio" name="chat-mode" checked={mode === 'pair'} onChange={() => setMode('pair')} /> คู่ · 2 คน</label>
             <label><input type="radio" name="chat-mode" checked={mode === 'group'} disabled={!hasBackend} onChange={() => setMode('group')} /> กลุ่ม</label>
@@ -280,14 +285,16 @@ export function Lobby() {
         </fieldset>}
         <fieldset disabled={Boolean(joined) || groupWaiting || busy}>
           <legend>เรื่องที่สนใจ <small>เลือก 1–3 เรื่อง</small></legend>
-          <div className="chips">{interests.map(([id, label]) => <button type="button" key={id} aria-pressed={topics.includes(id)}
-            disabled={topics.length === 3 && !topics.includes(id)} onClick={() => toggleTopic(id)}>{label}</button>)}</div>
+          <div className="chips">{interests.map(([id, label]) => <label className="topic-option" key={id}>
+            <input type="checkbox" checked={topics.includes(id)} disabled={topics.length === 3 && !topics.includes(id)} onChange={() => toggleTopic(id)} />
+            <span>{label}</span>
+          </label>)}</div>
         </fieldset>
         <fieldset disabled={Boolean(joined) || groupWaiting || busy}>
           <legend>บรรยากาศ</legend>
-          <div className="scene-choices">{scenes.map(scene => <label key={scene.id}>
+          <div className="scene-choices">{visibleScenes.map(scene => <label key={scene.id}>
             <input type="radio" name="scene" value={scene.id} checked={location === scene.id} onChange={() => setLocation(scene.id)} />
-            <span className="scene-choice"><span className="scene-icon" aria-hidden="true">{scene.icon}</span><strong>{scene.name}</strong><small>{scene.note}</small></span>
+            <span className={'scene-choice scene-choice-' + scene.id}><span className="scene-icon" aria-hidden="true" /><strong>{scene.name}</strong><small>{scene.note}</small></span>
           </label>)}</div>
         </fieldset>
         {!joined && !groupWaiting && <button className="primary full" disabled={!topics.length || busy}>{!hasBackend ? 'เปิดห้องตัวอย่าง' : mode === 'pair' ? 'หาห้องคู่' : `หากลุ่ม ${groupSize} คน`}</button>}
@@ -296,7 +303,7 @@ export function Lobby() {
         <p role="status">กำลังหาห้องกลุ่มในฉากเดียวกัน</p>
         <button disabled={busy} onClick={() => void cancel()}>ยกเลิกการค้นหากลุ่ม</button>
       </div>}
-      {joined > 0 && <div className="queue-state"><p role="status">กำลังหาคู่ในฉาก{scenes.find(scene => scene.id === location)?.name}</p>
+      {joined > 0 && <div className="queue-state"><p role="status">กำลังหาคู่ในฉาก{currentScene.name}</p>
         <p className="hint">รอมาแล้ว {elapsed} วินาที</p>
         {alternate && (dismissMove ? <button onClick={() => setDismissMove(false)}>ดูฉากอื่น</button>
           : <div className="move-option"><p>มี {counts[alternate.id]} คนรอที่{alternate.name} ต้องการย้ายฉากไหม?</p>
@@ -307,5 +314,5 @@ export function Lobby() {
       </div>}
       {notice && <p role="status">{notice}</p>}{error && <p role="alert" className="error">{error}</p>}
     </section>
-  </main></>
+  </main></div>
 }

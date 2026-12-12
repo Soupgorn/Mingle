@@ -2,7 +2,7 @@ import 'server-only';
 import { hashUserId } from '@/lib/hmac';
 import { checkDatabase, HttpError, serviceClient } from './auth';
 
-const locations = new Set(['cafe', 'beach', 'library', 'rooftop']);
+const locations = new Set(['cafe', 'garden', 'football', 'sea', 'beach', 'library', 'rooftop']);
 const interests = new Set(['music', 'movies', 'games', 'sports', 'food', 'travel', 'tech', 'art']);
 
 export function selectedLocation(value: unknown): string {

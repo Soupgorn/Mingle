@@ -1,9 +1,16 @@
 import Link from 'next/link'
 import type { Avatar } from '../../lib/client/model'
 
-export function TopBar() {
-  return <header className="topbar">
-    <Link href="/" className="brand" aria-label="mingle หน้าหลัก"><span aria-hidden="true">✿</span> mingle</Link>
+export function TopBar({ variant, balance }: { variant?: 'lobby'; balance?: number | null }) {
+  const lobby = variant === 'lobby'
+  return <header className={'topbar' + (lobby ? ' lobby-topbar' : '')}>
+    <Link href="/" className="brand" aria-label="mingle หน้าหลัก">
+      {lobby ? <span aria-hidden="true" className="brand-dot" /> : <span aria-hidden="true">✿</span>} mingle
+    </Link>
+    {lobby && <Link className="lobby-balance" href="/shop" aria-label={`ยอดเหรียญ ${balance ?? '—'} ไปที่ร้านค้า`}>
+      <span aria-hidden="true" className="balance-coin" />
+      <span>{balance ?? '—'} <small>เหรียญ</small></span>
+    </Link>}
     <nav aria-label="เมนูหลัก"><Link href="/shop">ร้านค้า</Link><Link href="/settings">ตั้งค่า</Link><Link href="/terms">ข้อกำหนด</Link></nav>
   </header>
 }

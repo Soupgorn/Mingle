@@ -34,6 +34,9 @@ export function Chat({ roomId }: { roomId: string }) {
   const [safetyOpen, setSafetyOpen] = useState(false)
   const [balance, setBalance] = useState<number | null>(preview ? 1250 : null)
   const [busyCards, setBusyCards] = useState(false)
+  const [loadingCards, setLoadingCards] = useState(false)
+  const [deckError, setDeckError] = useState('')
+  const [retryDeckMode, setRetryDeckMode] = useState<'open' | 'more'>('open')
   const [typing, setTyping] = useState(false)
   const [offline, setOffline] = useState(false)
   const [ended, setEnded] = useState(false)
@@ -225,13 +228,16 @@ export function Chat({ roomId }: { roomId: string }) {
   async function draw(mode: 'open' | 'more' = 'open') {
     setPanel(true)
     if (mode === 'open' && cards.length) return
+    if (busyCards) return
+    setRetryDeckMode(mode)
     setBusyCards(true)
-    setError('')
+    setLoadingCards(true)
+    setDeckError('')
     try {
       const result = preview ? { cards: demoCards } : await api<{ cards: Card[] }>('icebreaker', { roomId, mode })
       setCards(result.cards)
-    } catch (problem) { setError(errorMessage(problem)) }
-    finally { setBusyCards(false) }
+    } catch (problem) { setDeckError(errorMessage(problem)) }
+    finally { setBusyCards(false); setLoadingCards(false) }
   }
 
   async function choose(card: Card) {
@@ -240,14 +246,14 @@ export function Chat({ roomId }: { roomId: string }) {
       return
     }
     setBusyCards(true)
-    setError('')
+    setDeckError('')
     try {
       if (preview) setMessages(current => [...current, { id: Date.now(), sender: slot, text: card.text, kind: 'deck', created_at: new Date().toISOString() }])
       else await api('icebreaker/send', { roomId, cardId: card.id })
       setCards([])
       setSelectedCard(null)
       setPanel(false)
-    } catch (problem) { setError(errorMessage(problem)) }
+    } catch (problem) { setDeckError(errorMessage(problem)) }
     finally { setBusyCards(false) }
   }
 
@@ -377,11 +383,12 @@ export function Chat({ roomId }: { roomId: string }) {
           <header className="question-panel-header"><h2>การ์ดคำถาม</h2><button type="button" onClick={() => setPanel(false)}>‹ กลับไปแชท</button></header>
           <p className="question-panel-intro">เลือกการ์ดไปชวนคุยได้เลย ทุกคนในห้องเห็นการ์ดที่ส่ง</p>
           <div className="question-tabs" role="tablist" aria-label="หมวดการ์ดคำถาม">{[['all','ทั้งหมด'],['chill','ชิว ๆ'],['get-to-know','รู้จักกันมากขึ้น'],['deep-talk','Deep Talk']].map(([id,label]) => <button type="button" role="tab" aria-selected={category === id} className={category === id ? 'active' : ''} key={id} onClick={() => setCategory(id as typeof category)}>{label}</button>)}</div>
-          {busyCards && <p className="question-loading" role="status">กำลังเตรียมการ์ด…</p>}
-          <ul className="question-ticket-list">{visibleCards.slice(0, 4).map(({ card }) => <li key={card.id}><button className={selectedCard?.id === card.id ? 'selected' : ''} type="button" disabled={busyCards} onClick={() => setSelectedCard(card)}><img src={selectedCard?.id === card.id ? '/assets/chat/ticket-selected.svg' : '/assets/chat/ticket-default.svg'} alt="" /><span className="ticket-question-mark">?</span><span>{card.text}</span></button></li>)}</ul>
+          {loadingCards && <p className="visually-hidden" role="status">กำลังเตรียมการ์ดคำถาม 2 ใบ</p>}
+          <ul className="question-ticket-list">{visibleCards.filter(({ card }) => !loadingCards || card.source === 'mock').slice(0, loadingCards ? 2 : 4).map(({ card }) => <li key={card.id}><button className={selectedCard?.id === card.id ? 'selected' : ''} type="button" disabled={busyCards} onClick={() => setSelectedCard(card)}><img src={selectedCard?.id === card.id ? '/assets/chat/ticket-selected.svg' : '/assets/chat/ticket-default.svg'} alt="" /><span className="ticket-question-mark">?</span><span>{card.text}</span></button></li>)}{loadingCards && [0, 1].map(index => <li key={index} className="icebreaker-card-skeleton" aria-hidden="true"><article><p>กำลังเตรียมคำถาม</p></article></li>)}</ul>
+          {cards.some(card => card.source === 'more') && <button type="button" disabled={busyCards || blocked} onClick={() => void draw('more')}>ดูหัวข้อเพิ่ม</button>}
           <div className="question-hint"><img src="/assets/chat/mascot.svg" alt="หยิบการ์ดสักใบ ไปชวนคุยกันนะ!" /></div>
           <div className="question-actions"><button className="chat-button-secondary" type="button" disabled={busyCards || blocked} onClick={randomCard}>สุ่มการ์ด</button><button className="chat-button-primary" type="button" disabled={!selectedCard || busyCards || blocked} onClick={() => selectedCard && void choose(selectedCard)}>ส่งการ์ดนี้เลย</button></div>
-          {error && <p className="chat-error" role="alert">{error}</p>}
+          {deckError && <p className="chat-error" role="alert">{deckError} <button type="button" onClick={() => void draw(retryDeckMode)}>ลองอีกครั้ง</button></p>}
         </div>
       </section>
     </main>

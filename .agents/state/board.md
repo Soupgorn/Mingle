@@ -15,6 +15,8 @@ Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
 | Login, lobby, chat, safety and icebreaker UI | S1-B2, S1-B3, S2-B1, S2-B2 | Integrated; live verification and Terms review pending | codex/sprint-web |
 | Draft Terms and two-account demo checklist | S2-B0 | DONE | codex/mingle-sprints |
 | [Registration redesign](../../docs/superpowers/plans/2026-12-12-registration-redesign.md) | Artwork, registration screens, OAuth profile setup, handoff | DONE locally; OAuth provider/DB integration not exercised | codex/registration-redesign |
+| Icebreaker AI context | Up to 20 recent text messages for direct/group rooms | DONE locally; reviewer PASS; merged to master | codex/icebreaker-ai-context |
+| [Icebreaker on-demand UI](../../docs/superpowers/plans/2026-12-12-icebreaker-context-and-loading.md) | Click-to-load deck; per-card skeletons | DONE locally; reviewer PASS; merged to master | codex/icebreaker-on-demand |
 
 T1–T10 below are from [spec v0.1](../../docs/spec.md) and do not apply to v0.4.
 

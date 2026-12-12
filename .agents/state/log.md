@@ -2,6 +2,10 @@
 
 One line per decision or failure, newest first.
 
+- 12 Dec: started the icebreaker context and on-demand loading work from the supplied chat reference. Scope follows Design v0.4's last-20-message AI context and preserves the 2 AI + 2 preset card balance.
+- 12 Dec: merged the backend context task into master after reviewer PASS. UI reviewer requested an explicit hidden-panel display fix; sent it back for correction and re-review.
+- 12 Dec: merged the on-demand Icebreaker UI after reviewer PASS and the hidden-panel fix. Integrated typecheck passed. Only typecheck and diff checks were run; automated tests remain paused by project policy.
+
 - 12 Dec: merged the RE Connect Figma lobby refresh into master alongside the current registration flow; typecheck and production build passed. Tester and Cloudflare Workers were skipped as requested.
 - 12 Dec: implemented registration redesign on codex/registration-redesign. Public Figma labels reviewed; guest export unavailable. Skipped Cloudflare Workers and deployment per user. Local checks recorded in the registration plan.
 - 12 Dec: added first-visit welcome dialog from the new Figma reference, expanded boy wardrobe to keep both unmarked shirt options, and removed the marked cat sweater from boy choices.

@@ -1,0 +1,35 @@
+<svg width="48" height="56" viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="48" height="56" fill="#F5F5F5"/>
+<g id="AI-edit">
+<path d="M-6526 -5523C-6526 -5524.1 -6525.1 -5525 -6524 -5525H5449C5450.1 -5525 5451 -5524.1 5451 -5523V12287C5451 12288.1 5450.1 12289 5449 12289H-6524C-6525.1 12289 -6526 12288.1 -6526 12287V-5523Z" fill="#C8C8C8"/>
+<path d="M-6524 -5525V-5524H5449V-5525V-5526H-6524V-5525ZM5451 -5523H5450V12287H5451H5452V-5523H5451ZM5449 12289V12288H-6524V12289V12290H5449V12289ZM-6526 12287H-6525V-5523H-6526H-6527V12287H-6526ZM-6524 12289V12288C-6524.55 12288 -6525 12287.6 -6525 12287H-6526H-6527C-6527 12288.7 -6525.66 12290 -6524 12290V12289ZM5451 12287H5450C5450 12287.6 5449.55 12288 5449 12288V12289V12290C5450.66 12290 5452 12288.7 5452 12287H5451ZM5449 -5525V-5524C5449.55 -5524 5450 -5523.55 5450 -5523H5451H5452C5452 -5524.66 5450.66 -5526 5449 -5526V-5525ZM-6524 -5525V-5526C-6525.66 -5526 -6527 -5524.66 -6527 -5523H-6526H-6525C-6525 -5523.55 -6524.55 -5524 -6524 -5524V-5525Z" fill="black" fill-opacity="0.1"/>
+<g id="mingle / 02 &#224;&#184;&#171;&#224;&#185;&#137;&#224;&#184;&#173;&#224;&#184;&#135;&#224;&#184;&#132;&#224;&#184;&#184;&#224;&#184;&#162; &#226;&#128;&#147; popup &#224;&#184;&#132;&#224;&#184;&#167;&#224;&#184;&#178;&#224;&#184;&#161;&#224;&#184;&#155;&#224;&#184;&#165;&#224;&#184;&#173;&#224;&#184;&#148;&#224;&#184;&#160;&#224;&#184;&#177;&#224;&#184;&#162; &#224;&#184;&#129;&#224;&#185;&#136;&#224;&#184;&#173;&#224;&#184;&#153;&#224;&#185;&#128;&#224;&#184;&#163;&#224;&#184;&#180;&#224;&#185;&#136;&#224;&#184;&#161;&#224;&#185;&#129;&#224;&#184;&#138;&#224;&#184;&#151;&#224;&#184;&#132;&#224;&#184;&#163;&#224;&#184;&#177;&#224;&#185;&#137;&#224;&#184;&#135;&#224;&#185;&#129;&#224;&#184;&#163;&#224;&#184;&#129;">
+<rect width="1440" height="900" transform="translate(-572 -451)" fill="#FFF3E0"/>
+<g id="Safety modal" filter="url(#filter0_d_0_1)">
+<rect x="-242" y="-264" width="780" height="526" rx="28" fill="#FFFAF2"/>
+<rect x="-240.75" y="-262.75" width="777.5" height="523.5" rx="26.75" stroke="#4B3427" stroke-width="2.5"/>
+<g id="Content">
+<g id="Safety info">
+<rect x="-22" y="-48" width="520" height="152" rx="16" fill="#F9DEDA"/>
+<g id="icon/shield-lock">
+<path id="Vector" d="M24 2L44 9V26C44 40 35 49 24 54C13 49 4 40 4 26V9L24 2Z" fill="#FFFAF2" stroke-width="2.5" stroke-linejoin="round" stroke="#E55251"/>
+<path id="Vector_2" d="M18 27V22C18 14 30 14 30 22V27" stroke-width="2.5" stroke-linecap="round" stroke="#E55251"/>
+<rect id="Rectangle" x="14" y="26" width="20" height="15" rx="3" fill="#E55251"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_1" x="-270" y="-282" width="836" height="582" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="10"/>
+<feGaussianBlur stdDeviation="14"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.29 0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+</filter>
+</defs>
+</svg>

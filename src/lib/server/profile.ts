@@ -93,11 +93,10 @@ export function validatedRegistrationAvatar(value: unknown, { legacyPreview = fa
 }
 
 export function validatedAvatarPatch(value: unknown) {
-  const { base, ...other } = avatarObject(value);
-  const patch = Object.fromEntries(Object.entries(validatedAvatar(other)).filter(([key]) => Object.hasOwn(other, key)));
-  if (base !== undefined) {
-    if (!isRegistrationBase(base)) throw new HttpError(422, 'invalid-avatar');
-    patch.base = base;
+  const input = avatarObject(value);
+  const patch = Object.fromEntries(Object.entries(validatedAvatar(input)).filter(([key]) => Object.hasOwn(input, key)));
+  for (const key of Object.keys(starterSlots)) {
+    if (input[key] === null) patch[key] = null;
   }
 
   return patch;

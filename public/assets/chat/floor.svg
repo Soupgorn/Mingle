@@ -1,0 +1,43 @@
+<svg width="780" height="56" viewBox="0 0 780 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="780" height="56" fill="#F5F5F5"/>
+<g id="AI-edit">
+<path d="M-6284 -5729C-6284 -5730.1 -6283.1 -5731 -6282 -5731H5691C5692.1 -5731 5693 -5730.1 5693 -5729V12081C5693 12082.1 5692.1 12083 5691 12083H-6282C-6283.1 12083 -6284 12082.1 -6284 12081V-5729Z" fill="#C8C8C8"/>
+<path d="M-6282 -5731V-5730H5691V-5731V-5732H-6282V-5731ZM5693 -5729H5692V12081H5693H5694V-5729H5693ZM5691 12083V12082H-6282V12083V12084H5691V12083ZM-6284 12081H-6283V-5729H-6284H-6285V12081H-6284ZM-6282 12083V12082C-6282.55 12082 -6283 12081.6 -6283 12081H-6284H-6285C-6285 12082.7 -6283.66 12084 -6282 12084V12083ZM5693 12081H5692C5692 12081.6 5691.55 12082 5691 12082V12083V12084C5692.66 12084 5694 12082.7 5694 12081H5693ZM5691 -5731V-5730C5691.55 -5730 5692 -5729.55 5692 -5729H5693H5694C5694 -5730.66 5692.66 -5732 5691 -5732V-5731ZM-6282 -5731V-5732C-6283.66 -5732 -6285 -5730.66 -6285 -5729H-6284H-6283C-6283 -5729.55 -6282.55 -5730 -6282 -5730V-5731Z" fill="black" fill-opacity="0.1"/>
+<g id="mingle / 02 &#224;&#184;&#171;&#224;&#185;&#137;&#224;&#184;&#173;&#224;&#184;&#135;&#224;&#184;&#132;&#224;&#184;&#184;&#224;&#184;&#162; &#226;&#128;&#147; popup &#224;&#184;&#132;&#224;&#184;&#167;&#224;&#184;&#178;&#224;&#184;&#161;&#224;&#184;&#155;&#224;&#184;&#165;&#224;&#184;&#173;&#224;&#184;&#148;&#224;&#184;&#160;&#224;&#184;&#177;&#224;&#184;&#162; &#224;&#184;&#129;&#224;&#185;&#136;&#224;&#184;&#173;&#224;&#184;&#153;&#224;&#185;&#128;&#224;&#184;&#163;&#224;&#184;&#180;&#224;&#185;&#136;&#224;&#184;&#161;&#224;&#185;&#129;&#224;&#184;&#138;&#224;&#184;&#151;&#224;&#184;&#132;&#224;&#184;&#163;&#224;&#184;&#177;&#224;&#185;&#137;&#224;&#184;&#135;&#224;&#185;&#129;&#224;&#184;&#163;&#224;&#184;&#129;">
+<rect width="1440" height="900" transform="translate(-330 -657)" fill="#FFF3E0"/>
+<g id="Safety modal" filter="url(#filter0_d_0_1)">
+<rect y="-470" width="780" height="526" rx="28" fill="#FFFAF2"/>
+<rect x="1.25" y="-468.75" width="777.5" height="523.5" rx="26.75" stroke="#4B3427" stroke-width="2.5"/>
+<g id="Floor" clip-path="url(#clip0_0_1)">
+<path id="Vector" d="M780 0H0V56H780V0Z" fill="#E8C29A"/>
+<g id="Vector_2">
+<path d="M0 1.5H780Z" fill="black"/>
+<path d="M0 1.5H780" stroke-width="2.5" stroke="#4B3427"/>
+</g>
+<g id="Vector_3">
+<path d="M0 28H780Z" fill="black"/>
+<path d="M0 28H780" stroke-width="2" stroke="#C99A6B"/>
+</g>
+<g id="Vector_4">
+<path d="M120 1V28ZM330 28V56ZM520 1V28ZM680 28V56Z" fill="black"/>
+<path d="M120 1V28M330 28V56M520 1V28M680 28V56" stroke-width="2" stroke="#C99A6B"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_1" x="-28" y="-488" width="836" height="582" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="10"/>
+<feGaussianBlur stdDeviation="14"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.29 0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+</filter>
+<clipPath id="clip0_0_1">
+<rect width="780" height="56" fill="white"/>
+</clipPath>
+</defs>
+</svg>

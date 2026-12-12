@@ -1,0 +1,306 @@
+.my-space {
+  --space-cream: #fff3e0;
+  --space-soft: #fffaf2;
+  --space-paper: #fcf7ef;
+  --space-brown: #4b3427;
+  --space-muted: #806b5a;
+  --space-border: #ddcdb9;
+  --space-yellow: #fff0b5;
+  --space-red: #e55251;
+  min-height: 100dvh;
+  padding: 16px 32px 32px;
+  background: var(--space-cream);
+  color: var(--space-brown);
+  font: 500 16px/1.5 Mali, sans-serif;
+}
+
+.space-topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: min(100%, 1376px);
+  height: 56px;
+  margin-inline: auto;
+}
+
+.space-topbar a { text-decoration: none; }
+.space-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  font: 700 30px/40px "Chakra Petch", sans-serif;
+}
+.space-logo span {
+  width: 12px;
+  height: 12px;
+  background: url('/assets/scenes/lobby/brand-dot.svg') center / contain no-repeat;
+}
+
+.space-topbar nav { display: flex; align-items: center; gap: 32px; color: var(--space-muted); font-size: 15px; }
+.space-topbar nav > * { padding-block: 8px 6px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.space-topbar nav [aria-current] { border-color: var(--space-red); color: var(--space-brown); font-weight: 600; }
+.space-wallet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 99px;
+  height: 41px;
+  padding-inline: 14px;
+  border: 1.5px solid var(--space-brown);
+  border-radius: 999px;
+  background: var(--space-yellow);
+  font-size: 15px;
+  font-weight: 600;
+}
+.space-wallet span {
+  width: 22px;
+  height: 22px;
+  background: url('/assets/scenes/lobby/balance-coin.svg') center / contain no-repeat;
+}
+
+.space-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 800fr) minmax(0, 552fr);
+  gap: 24px;
+  width: min(100%, 1376px);
+  margin: 16px auto 0;
+}
+.space-scene-state { display: contents; }
+.space-content .space-visual { grid-area: 1 / 1; min-width: 0; }
+.space-content .space-detail { grid-area: 1 / 2; min-width: 0; }
+.space-content-profile {
+  grid-template-columns: 256px minmax(0, 1072px);
+  gap: 33px;
+  margin-top: 42px;
+}
+.space-content-settings {
+  grid-template-columns: 256px minmax(0, 1052px);
+  gap: 32px;
+  padding-left: 36px;
+}
+
+.space-sidebar {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0;
+  inset-block-start: 21px;
+  width: 256px;
+}
+.space-content-profile .space-sidebar { top: -9px; }
+.space-content-settings .space-sidebar { top: 26px; left: 36px; }
+.space-content-wardrobe .space-sidebar { top: -17px; left: -1px; }
+.space-content-scenes .space-sidebar { top: 21px; }
+
+.space-side-heading { padding: 0 10px; }
+.space-side-heading a { display: block; color: var(--space-muted); font: 500 15px/22px Mali, sans-serif; text-decoration: none; }
+.space-side-heading h1 { margin: 3px 0 0; font: 700 28px/56px "Chakra Petch", sans-serif; }
+.space-side-menu {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 662px;
+  margin-top: 11px;
+  padding: 17px 13px;
+  border: 2px solid var(--space-border);
+  border-radius: 24px;
+  background: var(--space-paper);
+}
+.space-content-scenes .space-side-menu { margin-top: 6px; }
+.space-content-wardrobe .space-side-menu { margin-top: 22px; }
+.space-side-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  color: var(--space-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.space-side-menu a[aria-current] {
+  min-height: 52px;
+  border-color: var(--space-brown);
+  background: var(--space-yellow);
+  color: var(--space-brown);
+  font-weight: 600;
+}
+.space-side-menu a:nth-child(3) { margin-bottom: 5px; }
+.space-side-menu a:last-child { position: relative; }
+.space-side-menu a:last-child::before {
+  position: absolute;
+  inset: -8px -2px auto;
+  border-top: 1px solid var(--space-border);
+  content: "";
+}
+.space-side-icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+.space-panel {
+  grid-area: 1 / 2;
+  min-width: 0;
+  padding: 34px;
+  border: 2px solid var(--space-border);
+  border-radius: 24px;
+  background: var(--space-paper);
+}
+.space-panel h2 { margin: 0; font: 700 34px/44px "Chakra Petch", sans-serif; }
+.space-profile { position: relative; min-height: 745px; padding: 22px 32px 34px; }
+.space-profile h2 { padding-right: 56px; text-align: center; }
+.space-portrait {
+  position: absolute;
+  top: 71px;
+  left: calc(50% - 112px);
+  width: 169px;
+  height: 165px;
+  overflow: hidden;
+  border: 1.5px solid var(--space-brown);
+  border-radius: 50%;
+  background: var(--space-yellow);
+}
+.space-portrait .character { display: block; }
+.space-portrait .character > strong { display: none; }
+.space-portrait .buddy { position: absolute; left: 50%; top: -3px; width: 460px; height: 460px; transform: translateX(-50%); }
+.space-portrait .buddy-hat { top: -4px; font-size: 30px; }
+
+.space-profile-form { margin-top: 158px; }
+.space-profile-form > label, .space-profile-form legend { display: block; margin-bottom: 7px; font: 600 18px/26px "Chakra Petch", sans-serif; }
+.space-profile-form > input, .space-profile-form textarea {
+  display: block;
+  width: 100%;
+  height: 51px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--space-border);
+  border-radius: 14px;
+  background: var(--space-cream);
+  color: var(--space-brown);
+  font: inherit;
+}
+.space-profile-interests { padding: 0; border: 0; margin: 25px 0 29px; }
+.space-profile-form .space-profile-interests legend { margin-bottom: 16px; }
+.space-profile-interests > div { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; }
+.space-profile-interests button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: start;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--space-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--space-brown);
+}
+.space-profile-interests button[aria-pressed="true"] { border: 2px solid var(--space-red); background: #fce5df; padding-inline: 15.5px; }
+.space-profile-interests button[aria-pressed="true"]::before {
+  width: 16px;
+  height: 16px;
+  background: url('/assets/my-space/check.svg') center / contain no-repeat;
+  content: "";
+}
+.space-profile-form .space-bio-label { margin-bottom: 14px; }
+.space-profile-form textarea { height: 96px; resize: vertical; }
+.space-profile-actions { display: grid; grid-template-columns: 101px minmax(0, 1fr); gap: 12px; margin-top: 42px; }
+
+.space-secondary-button, .space-main-button {
+  min-height: 59px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--space-brown);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--space-brown);
+  font: 600 16px/24px Mali, sans-serif;
+}
+.space-main-button { background: var(--space-brown); color: var(--space-soft); }
+
+.space-account { display: flex; flex-direction: column; min-height: 780px; padding: 32px; }
+.space-account-subtitle { margin: 0; color: var(--space-muted); line-height: 22px; }
+.space-account h3 { margin: 14px 0; font: 600 18px/26px "Chakra Petch", sans-serif; }
+.space-account-group {
+  display: grid;
+  padding: 5px 16px;
+  border: 1.5px solid var(--space-border);
+  border-radius: 16px;
+  background: var(--space-cream);
+}
+.space-account-group > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--space-brown);
+  font-size: 15px;
+  text-decoration: none;
+  text-align: left;
+}
+.space-account-group > * + * { border-top: 1px solid var(--space-border); }
+.space-account-group > .space-help { display: block; }
+.space-help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  cursor: pointer;
+}
+.space-help summary::-webkit-details-marker { display: none; }
+.space-help > a { display: block; padding-bottom: 10px; }
+.space-account-unset, .space-delete-button { color: var(--space-red); }
+.space-account-actions { display: grid; gap: 14px; margin-top: auto; padding-top: 32px; }
+.space-delete-button { min-height: 22px; padding: 0; border: 0; background: transparent; font: 600 15px/22px Mali, sans-serif; }
+.space-account-preferences {
+  width: min(100%, 1052px);
+  margin: 36px auto 0;
+  padding: 20px 24px;
+  border: 1px solid var(--space-border);
+  border-radius: 16px;
+  background: var(--space-paper);
+}
+.space-account-preferences p { margin-bottom: 0; color: var(--space-muted); font-size: 14px; }
+.space-feedback {
+  position: fixed;
+  z-index: 4;
+  right: 32px;
+  bottom: 16px;
+  max-width: calc(100vw - 64px);
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--space-border);
+  border-radius: 12px;
+  background: var(--space-paper);
+  box-shadow: 0 4px 12px #4b34272a;
+}
+.space-feedback[role="alert"] { color: #9b2d26; }
+
+@media (max-width: 1000px) {
+  .my-space { padding-inline: 20px; }
+  .space-topbar, .space-topbar nav { gap: 12px; }
+  .space-content-profile, .space-content-settings { grid-template-columns: 205px minmax(0, 1fr); gap: 18px; padding-left: 0; }
+  .space-content-settings .space-sidebar { left: 0; }
+  .space-sidebar { width: 205px; }
+  .space-side-menu a { gap: 6px; padding-inline: 6px; font-size: 14px; }
+}
+@media (max-width: 750px) {
+  .space-topbar { height: auto; flex-wrap: wrap; }
+  .space-topbar nav { order: 1; width: 100%; flex-wrap: wrap; }
+  .space-content { display: block; padding: 0; }
+  .space-sidebar { position: relative; inset: auto !important; width: auto; margin-bottom: 12px; }
+  .space-side-menu { display: flex; flex-wrap: wrap; min-height: 0; padding: 8px; }
+  .space-side-menu a:last-child::before { content: none; }
+}

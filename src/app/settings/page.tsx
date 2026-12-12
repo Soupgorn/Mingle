@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { LoadingScreen } from '../../components/loading-screen'
 import { Suspense, useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Character } from '../../components/entry/visuals'
@@ -40,7 +41,7 @@ function readDetails(profileId: string | undefined): PersonalProfile {
 }
 
 export default function SettingsPage() {
-  return <Suspense fallback={<main className="my-space" aria-busy="true" />}><MySpace /></Suspense>
+  return <Suspense fallback={<LoadingScreen label="กำลังเปิดพื้นที่ของฉัน…" />}><MySpace /></Suspense>
 }
 
 function MySpace() {
@@ -97,6 +98,8 @@ function MySpace() {
     void initialize().catch(problem => { if (active) setError(errorMessage(problem)) })
     return () => { active = false }
   }, [])
+
+  if (!ready && !error) return <LoadingScreen label="กำลังเปิดพื้นที่ของฉัน…" />
 
   async function perform(action: () => Promise<void | false>) {
     if (!ready || busy) return false

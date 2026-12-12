@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { LoadingScreen } from '../loading-screen'
 import { sharedIcebreakerQuestions } from '../../lib/icebreaker-presets'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -298,6 +299,7 @@ export function Chat({ roomId }: { roomId: string }) {
     return index % 2 ? 'get-to-know' : 'chill'
   }
 
+  if (!room && !error && !ended) return <LoadingScreen label="กำลังเปิดห้องแชต…" />
   if (!room) return <><TopBar /><main className="shell paper standalone">
     <h1>{error || ended ? 'เปิดห้องแชตไม่ได้' : 'กำลังเปิดห้องแชต…'}</h1>
     {error && <p role="alert">{error}</p>}

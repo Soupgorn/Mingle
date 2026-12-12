@@ -415,7 +415,11 @@ export function Lobby() {
   return <><div className="lobby-screen"><TopBar variant="lobby" balance={balance} balanceLoading={balanceLoading} balanceError={balanceError} onRetryBalance={() => profile && loadBalance(profile.id)} /><main className="lobby-layout">
     <section className={'lobby-room scene-' + location} aria-label={`ห้อง${currentScene.name}`}>
       <div className="lobby-room-art" data-home-scene={homeScene} aria-hidden="true" />
-      <div className="lobby-room-character"><Character lobby name={profile?.alias ?? 'ตัวละครของคุณ'} avatar={profile?.avatar ?? outfit} /></div>
+      {(hasBackend ? profile !== null : outfit !== null) && (
+        <div className="lobby-room-character">
+          <Character lobby name={profile?.alias ?? 'ตัวละครของคุณ'} avatar={profile?.avatar ?? outfit} />
+        </div>
+      )}
       <div className="lobby-shortcuts" aria-label="ทางลัด">
         <Link href="/settings?tab=wardrobe" className="shortcut wardrobe-shortcut"><span aria-hidden="true" />ตู้เสื้อผ้า</Link>
         <Link href="/shop" className="shortcut shop-shortcut"><span aria-hidden="true" />ร้านค้า</Link>

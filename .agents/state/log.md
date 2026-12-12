@@ -5,6 +5,9 @@ One line per decision or failure, newest first.
 - 12 Dec: started the icebreaker context and on-demand loading work from the supplied chat reference. Scope follows Design v0.4's last-20-message AI context and preserves the 2 AI + 2 preset card balance.
 - 12 Dec: merged the backend context task into master after reviewer PASS. UI reviewer requested an explicit hidden-panel display fix; sent it back for correction and re-review.
 - 12 Dec: merged the on-demand Icebreaker UI after reviewer PASS and the hidden-panel fix. Integrated typecheck passed. Only typecheck and diff checks were run; automated tests remain paused by project policy.
+- 12 Dec: user screenshot showed a cafe preset question, confirming the displayed card was fallback rather than AI output. Started relevance polish to prioritize latest chat context, identify preset cards, and show only two AI-slot skeletons.
+- 12 Dec: local `.env.local` contains an OpenRouter key setting, but the active room's `ai_allowed` state and provider result remain unverified. Added safe server-side diagnostic logging on the task branch. UI review found retry-mode and “more” action-label issues; fixes are in progress.
+- 12 Dec: merged context-first prompt and safe AI failure logs after reviewer PASS. Merged two-slot skeleton and retry fixes after reviewer PASS. Integrated typecheck and diff check passed. No automated tests were run.
 
 - 12 Dec: merged the RE Connect Figma lobby refresh into master alongside the current registration flow; typecheck and production build passed. Tester and Cloudflare Workers were skipped as requested.
 - 12 Dec: implemented registration redesign on codex/registration-redesign. Public Figma labels reviewed; guest export unavailable. Skipped Cloudflare Workers and deployment per user. Local checks recorded in the registration plan.

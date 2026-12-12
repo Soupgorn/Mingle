@@ -13,6 +13,7 @@ Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
 | Profile, queue, room and safety routes, icebreakers | S1-A2, S1-A3, S1-A4, S2-A1, S2-A2, S2-A3 | Integrated; two-account verification pending | codex/sprint-api |
 | Login, lobby, chat, safety and icebreaker UI | S1-B2, S1-B3, S2-B1, S2-B2 | Integrated; live verification and Terms review pending | codex/sprint-web |
 | Draft Terms and two-account demo checklist | S2-B0 | DONE | codex/mingle-sprints |
+| [Registration redesign](../../docs/superpowers/plans/2026-12-12-registration-redesign.md) | Artwork, registration screens, OAuth profile setup, handoff | DONE locally; OAuth provider/DB integration not exercised | codex/registration-redesign |
 
 T1–T10 below are from [spec v0.1](../../docs/spec.md) and do not apply to v0.4.
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 430">
+  <defs>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#d9f0ef"/>
+      <stop offset=".65" stop-color="#b7d7df"/>
+      <stop offset="1" stop-color="#cce5e6"/>
+    </linearGradient>
+    <clipPath id="reflection"><rect x="23" y="25" width="84" height="365" rx="40"/></clipPath>
+  </defs>
+  <path d="M29 382l-7 40m80-40 8 40" stroke="#795335" stroke-linecap="round" stroke-width="9"/>
+  <rect x="13" y="15" width="104" height="387" rx="50" fill="#d9a347" stroke="#8e623b" stroke-width="4"/>
+  <rect x="23" y="25" width="84" height="365" rx="40" fill="url(#glass)" stroke="#f7de8e" stroke-width="4"/>
+  <g clip-path="url(#reflection)" fill="none" stroke="#fff" opacity=".35">
+    <path d="M5 212 128 82M0 243l128-132" stroke-width="15"/>
+    <path d="m4 272 125-134" stroke-width="4"/>
+  </g>
+</svg>

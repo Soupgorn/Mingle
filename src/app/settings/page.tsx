@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Character, TopBar } from '../../components/entry/visuals'
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
 import { readOutfit, type Avatar, type Profile } from '../../lib/client/model'
+import { registrationCharacters, type RegistrationBase } from '../../lib/client/registration-assets'
 
 const slots = [['hat', 'หมวก'], ['outfit', 'ชุด'], ['frame', 'กรอบ'], ['bubble', 'ฟองข้อความ']] as const
 
@@ -48,8 +49,8 @@ export default function SettingsPage() {
     finally { setBusy(false) }
   }
 
-  function change(slot: string, index: number) {
-    const updated = { ...avatar, [slot]: slot + '-' + index }
+  function change(slot: string, value: string) {
+    const updated = { ...avatar, [slot]: value }
     setAvatar(updated)
     if (!profile) localStorage.setItem('mingle-outfit', JSON.stringify(updated))
   }
@@ -59,12 +60,25 @@ export default function SettingsPage() {
     <section className="paper settings">
       <h1>ตั้งค่า</h1>
       <h2>แต่งอวาตาร์</h2>
+      <fieldset disabled={busy}>
+        <legend>ตัวละคร</legend>
+        {(Object.keys(registrationCharacters) as RegistrationBase[]).map(base => <label className="checkbox" key={base}>
+          <input type="radio" name="avatar-base" value={base} checked={avatar.base === base}
+            onChange={() => change('base', base)} /> {registrationCharacters[base].label}
+        </label>)}
+      </fieldset>
       <div className="dress settings-dress">{slots.map(([slot, name]) => <div key={slot}><span>{name}</span>
         {[1, 2, 3].map(index => <button type="button" key={index} className={'swatch tone-' + index}
-          aria-label={name + ' แบบ ' + index} aria-pressed={avatar[slot] === slot + '-' + index} onClick={() => change(slot, index)} />)}
+          disabled={busy} aria-label={name + ' แบบ ' + index} aria-pressed={avatar[slot] === slot + '-' + index} onClick={() => change(slot, slot + '-' + index)} />)}
       </div>)}</div>
       {profile ? <>
-        <button className="primary" type="button" disabled={busy} onClick={() => void save('profile/avatar', { avatar })}>บันทึกอวาตาร์</button>
+        <button className="primary" type="button" disabled={busy} onClick={() => {
+          const avatarPatch = Object.fromEntries(
+            ['base', ...slots.map(([slot]) => slot)].filter(key => avatar[key] !== profile.avatar?.[key])
+              .map(key => [key, avatar[key]])
+          )
+          void save('profile/avatar', { avatarPatch })
+        }}>บันทึกอวาตาร์</button>
         <form onSubmit={event => { event.preventDefault(); void save('profile/alias', { alias }) }}>
           <label htmlFor="alias">ชื่อเล่น</label><div className="compose">
             <input id="alias" value={alias} minLength={2} maxLength={20} required onChange={event => setAlias(event.target.value)} />

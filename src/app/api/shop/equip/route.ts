@@ -1,5 +1,6 @@
 import { route, requireString } from '@/lib/server/request';
 import { checkDatabase, HttpError } from '@/lib/server/auth';
+import { patchAvatar, readProfile } from '@/lib/server/profile';
 
 const slots = ['hat', 'outfit', 'frame', 'bubble'] as const;
 type Slot = typeof slots[number];
@@ -8,15 +9,9 @@ export const POST = route(async ({ db, input, userId }) => {
   const slot = requireString(input.slot, 'slot');
   if (!slots.includes(slot as Slot)) throw new HttpError(422, 'invalid-slot');
   const itemId = input.itemId == null ? null : requireString(input.itemId, 'item-id');
-  const { data: profile, error: profileError } = await db.from('profiles')
-    .select('avatar').eq('id', userId).maybeSingle();
-  checkDatabase(profileError);
-  if (!profile) throw new HttpError(404, 'profile-not-found');
+  if (!await readProfile(db, userId)) throw new HttpError(404, 'profile-not-found');
 
-  const avatar = { ...(profile.avatar ?? {}) } as Record<string, string | null>;
-  if (itemId === null) {
-    avatar[slot] = null;
-  } else {
+  if (itemId !== null) {
     const { data: item, error: itemError } = await db.from('items')
       .select('id,slot,source,active').eq('id', itemId).maybeSingle();
     checkDatabase(itemError);
@@ -27,12 +22,8 @@ export const POST = route(async ({ db, input, userId }) => {
       checkDatabase(ownershipError);
       if (!ownership) throw new HttpError(403, 'item-not-owned');
     }
-    avatar[slot] = itemId;
   }
 
-  const { data, error } = await db.from('profiles').update({ avatar }).eq('id', userId)
-    .select('avatar').maybeSingle();
-  checkDatabase(error);
-  if (!data) throw new HttpError(404, 'profile-not-found');
-  return { avatar: data.avatar };
+  const { profile } = await patchAvatar(db, userId, { [slot]: itemId });
+  return { avatar: profile.avatar };
 });

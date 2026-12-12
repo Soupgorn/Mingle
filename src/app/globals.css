@@ -218,6 +218,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .chat-actions button { padding: 5px 8px; font-size: .8rem; min-height: 33px; }
 .card-panel { display: grid; gap: 8px; width: 100%; flex: 0 0 auto; padding: 13px 15px; border: 2px solid #4b3427; border-radius: 16px; background: #fff0b2; color: #4b3427; }
+.card-panel[hidden] { display: none; }
 .card-panel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card-panel h2 { margin: 0; font-size: 1.1rem; }
 .card-panel header button { min-width: 40px; min-height: 40px; padding: 0 7px; }

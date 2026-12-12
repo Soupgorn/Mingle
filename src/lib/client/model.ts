@@ -23,9 +23,9 @@ export const interests = [
 ]
 
 export type Avatar = Record<string, string | null | undefined>
-export type Profile = { id: string; alias: string; avatar: Avatar | null; age_confirmed_at: string | null; ai_enabled: boolean }
-export type Card = { id: string; text: string; source?: 'mock' | 'ai' | 'more' }
-export type Message = { id: number; sender: 'a' | 'b'; text: string; kind?: string }
+export type Profile = { id: string; alias: string; avatar: Avatar | null; age_confirmed_at: string | null; safety_ack_at?: string | null; ai_enabled: boolean }
+export type Card = { id: string; text: string; source?: 'mock' | 'ai' | 'more'; category?: 'chill' | 'get-to-know' | 'deep-talk' }
+export type Message = { id: number; sender: 'a' | 'b'; text: string; kind?: string; created_at?: string }
 export type Room = {
   id: string
   location: string

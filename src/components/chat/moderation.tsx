@@ -10,9 +10,10 @@ const reasons = [
   ['other', 'อื่น ๆ'],
 ]
 
-export function Moderation({ onBlock, onReport }: {
+export function Moderation({ onBlock, onReport, children }: {
   onBlock: () => Promise<boolean>
   onReport: (reason: string, detail: string) => Promise<boolean>
+  children?: (actions: { report: () => void; block: () => void }) => React.ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [action, setAction] = useState<'report' | 'block'>('report')
@@ -39,8 +40,10 @@ export function Moderation({ onBlock, onReport }: {
   }
 
   return <>
-    <button type="button" onClick={() => open('report')}>รายงาน</button>
-    <button type="button" onClick={() => open('block')}>บล็อก</button>
+    {children ? children({ report: () => open('report'), block: () => open('block') }) : <>
+      <button type="button" onClick={() => open('report')}>รายงาน</button>
+      <button type="button" onClick={() => open('block')}>บล็อก</button>
+    </>}
     <dialog ref={dialog} aria-labelledby="moderation-title" className="paper chat-dialog">
       <h2 id="moderation-title">{action === 'report' ? 'รายงานคู่สนทนา' : 'บล็อกคู่สนทนา'}</h2>
       <form onSubmit={event => { event.preventDefault(); void submit() }}>

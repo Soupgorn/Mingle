@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { TopBar } from '../entry/visuals'
+import './topup.css'
 import { api, browserClient, errorMessage, hasBackend } from '../../lib/client/supabase'
 
 type Pack = { id: string; name?: string; coins: number; amount_thb: number; bonus_coins?: number }
@@ -90,30 +91,50 @@ export function Topup() {
     } catch (problem) { setError(problem instanceof Error && problem.message === 'invalid-checkout-url' ? 'เปิดหน้าชำระเงินไม่ได้ ลองใหม่อีกครั้ง' : errorMessage(problem)); setBusy(false) }
   }
 
-  return <><TopBar /><main className="shell topup-page">
-    <section className="topup-intro"><p className="shop-eyebrow">เติมเหรียญ</p><h1>อีกนิดเดียว<br />ก็ได้ไอเทมที่ชอบ</h1><p>เลือกแพ็กเหรียญที่เหมาะกับคุณ แล้วกลับไปช้อปต่อได้เลย</p><div className="topup-mascot" aria-hidden="true">✿<span>✦</span></div></section>
-    <section className="topup-panel">
-      <div className="topup-panel-head"><div><h2>{checkoutPaid ? 'เติมเหรียญสำเร็จ' : 'เลือกแพ็กเหรียญ'}</h2><p>ชำระเงินอย่างปลอดภัยผ่าน Stripe</p></div><div className="coin-balance compact"><span aria-hidden="true">✦</span><div><small>ยอดปัจจุบัน</small><strong>{balance === null ? '—' : balance.toLocaleString('th-TH')}</strong></div></div></div>
+  const selectedPack = packs.find(pack => pack.id === selected)
+  const formattedBalance = balance?.toLocaleString('th-TH') ?? '—'
+
+  return <div className="fig-topup"><TopBar variant="shop" balance={balance} balanceLoading={loading} />
+    <main className="fig-topup-stage">
+      <div className="fig-topup-balance" aria-live="polite">
+        <span>เหรียญที่มี:</span>
+        <strong><img src="/assets/topup/coin-large.svg" width={43} height={43} alt="" />{formattedBalance}</strong>
+      </div>
+      <aside className="fig-topup-mascots" aria-hidden="true">
+        <img src="/assets/topup/mascot-heart.png" alt="" />
+        <img src="/assets/topup/mascot-wave.png" alt="" />
+      </aside>
+      <section className="fig-topup-panel">
+        <header><h1>{checkoutPaid ? 'เติมเหรียญสำเร็จ' : 'เติมเหรียญ'}</h1><p>เหรียญใช้ซื้อของแต่งตัวและฉากบ้านเท่านั้น</p></header>
       {checkoutPending && sessionId && <p className="topup-pending" role="status">{polling ? 'กำลังตรวจสอบการชำระเงินและเพิ่มเหรียญเข้าบัญชี…' : pollTimedOut ? 'ยังไม่ได้รับการยืนยัน ยอดเหรียญจะอัปเดตเมื่อระบบยืนยันการชำระเงิน' : 'รอการยืนยันการชำระเงิน'}</p>}
       {checkoutPending && !sessionId && <p className="topup-pending" role="status">กลับจากหน้าชำระเงินแล้ว แต่ไม่พบรหัสรายการสำหรับตรวจสอบสถานะ กรุณาลองโหลดหน้านี้อีกครั้ง</p>}
       {checkoutPaid && <p className="topup-pending" role="status">รับเหรียญเรียบร้อยแล้ว ยอดเหรียญของคุณอัปเดตแล้ว</p>}
       {pollTimedOut && checkoutPending && sessionId && <button type="button" onClick={() => { setPollTimedOut(false); setPollRetry(value => value + 1) }}>ตรวจสอบอีกครั้ง</button>}
       {loading && <p className="shop-message" role="status">กำลังโหลดแพ็กเหรียญ…</p>}
       {!loading && error && <div className="shop-message shop-error" role="alert"><p>{error}</p><button type="button" onClick={() => window.location.reload()}>ลองอีกครั้ง</button></div>}
-      {!loading && !error && <>
-        <fieldset className="pack-list"><legend className="visually-hidden">เลือกแพ็กเหรียญ</legend>
-          {packs.map(pack => <label key={pack.id} className={'pack-option' + (selected === pack.id ? ' is-selected' : '')}>
+        {!loading && packs.length > 0 && <fieldset className="fig-topup-packs" disabled={busy || checkoutPending}>
+          <legend className="visually-hidden">เลือกแพ็กเหรียญ</legend>
+          {packs.map(pack => <label key={pack.id}>
             <input type="radio" name="coin-pack" value={pack.id} checked={selected === pack.id} onChange={() => setSelected(pack.id)} />
-            <span className="pack-coins"><strong>{pack.coins.toLocaleString('th-TH')}</strong><small>เหรียญ</small></span>
-            <span className="pack-detail"><strong>{pack.name ?? `${pack.coins.toLocaleString('th-TH')} เหรียญ`}</strong>{pack.bonus_coins ? <small>รวมโบนัส {pack.bonus_coins} เหรียญ</small> : <small>เติมเหรียญเข้าบัญชี</small>}</span>
-            <strong className="pack-price">฿{pack.amount_thb.toLocaleString('th-TH')}</strong>
+            <span className="fig-topup-pack">
+              <span className="balance-coin" aria-hidden="true" />
+              <strong>{pack.coins.toLocaleString('th-TH')} เหรียญ</strong>
+              {Boolean(pack.bonus_coins) && <small>+{pack.bonus_coins} โบนัส</small>}
+              <b>฿{pack.amount_thb.toLocaleString('th-TH')}</b>
+            </span>
           </label>)}
-        </fieldset>
-        {!packs.length && <p className="shop-message">ขณะนี้ยังไม่มีแพ็กเหรียญให้เลือก</p>}
-        <button className="primary checkout-button" type="button" disabled={!selected || busy || !packs.length} onClick={() => void checkout()}>{busy ? 'กำลังเปิดหน้าชำระเงิน…' : 'ไปชำระเงิน'}</button>
-      </>}
-      <p className="topup-legal">เหรียญใช้แลกไอเทมใน mingle เท่านั้น ไม่มีมูลค่าเป็นเงินจริงและไม่สามารถขอคืนได้</p>
-      <Link className="back-to-shop" href="/shop">← กลับไปที่ร้านค้า</Link>
-    </section>
-  </main></>
+        </fieldset>}
+        {!loading && !error && !packs.length && <p role="status">ขณะนี้ยังไม่มีแพ็กเหรียญให้เลือก</p>}
+        <footer>
+          <button type="button" disabled={!selectedPack || busy || checkoutPending} onClick={() => void checkout()}>
+            {busy ? 'กำลังเปิดหน้าชำระเงิน…' : selectedPack ? `ไปชำระเงิน · ${selectedPack.coins.toLocaleString('th-TH')} เหรียญ` : 'ไปชำระเงิน'}
+          </button>
+        </footer>
+      </section>
+      <div className="fig-topup-links">
+        <Link href="/shop">← กลับไปที่ร้านค้า</Link>
+        <span>ชำระผ่าน Stripe · เหรียญไม่มีมูลค่าเป็นเงินจริงและไม่สามารถขอคืนได้</span>
+      </div>
+    </main>
+  </div>
 }

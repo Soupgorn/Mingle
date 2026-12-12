@@ -31,6 +31,8 @@ export function Chat({ roomId }: { roomId: string }) {
   const [cards, setCards] = useState<Card[]>([])
   const [panel, setPanel] = useState(false)
   const [busyCards, setBusyCards] = useState(false)
+  const [loadingCards, setLoadingCards] = useState(false)
+  const [deckError, setDeckError] = useState('')
   const [typing, setTyping] = useState(false)
   const [offline, setOffline] = useState(false)
   const [ended, setEnded] = useState(false)
@@ -73,7 +75,6 @@ export function Chat({ roomId }: { roomId: string }) {
       if (signature !== cardSignature.current) {
         cardSignature.current = signature
         setCards(nextCards)
-        setPanel(Boolean(nextCards.length))
       }
       const partner = clientSlot === 'a' ? 'b' : 'a'
       if (value[partner + '_left_at' as 'a_left_at' | 'b_left_at']) setEnded(true)
@@ -191,13 +192,15 @@ export function Chat({ roomId }: { roomId: string }) {
   async function draw(mode: 'open' | 'more' = 'open') {
     setPanel(true)
     if (mode === 'open' && cards.length) return
+    if (busyCards) return
     setBusyCards(true)
-    setError('')
+    setLoadingCards(true)
+    setDeckError('')
     try {
       const result = preview ? { cards: demoCards } : await api<{ cards: Card[] }>('icebreaker', { roomId, mode })
       setCards(result.cards)
-    } catch (problem) { setError(errorMessage(problem)) }
-    finally { setBusyCards(false) }
+    } catch (problem) { setDeckError(errorMessage(problem)) }
+    finally { setBusyCards(false); setLoadingCards(false) }
   }
 
   async function choose(card: Card) {
@@ -206,13 +209,13 @@ export function Chat({ roomId }: { roomId: string }) {
       return
     }
     setBusyCards(true)
-    setError('')
+    setDeckError('')
     try {
       if (preview) setMessages(current => [...current, { id: Date.now(), sender: slot, text: card.text, kind: 'deck' }])
       else await api('icebreaker/send', { roomId, cardId: card.id })
       setCards([])
       setPanel(false)
-    } catch (problem) { setError(errorMessage(problem)) }
+    } catch (problem) { setDeckError(errorMessage(problem)) }
     finally { setBusyCards(false) }
   }
 
@@ -263,7 +266,12 @@ export function Chat({ roomId }: { roomId: string }) {
       </div>
     </section>
     <section className="paper conversation">
-      <header className="chat-title"><h1>พูดคุย</h1><button type="button" disabled={blocked || busyCards} onClick={() => void draw()}>✦ การ์ดคำถาม</button></header>
+      <header className="chat-title"><h1>พูดคุย</h1><button className="icebreaker-trigger" type="button" disabled={blocked} aria-expanded={panel} aria-controls="icebreaker-deck" onClick={() => {
+        if (panel) setPanel(false)
+        else if (cards.length) setPanel(true)
+        else void draw()
+      }}>✦ การ์ดคำถาม</button></header>
+      <p className="visually-hidden" role="status" aria-live="polite">{loadingCards ? 'กำลังเตรียมการ์ดคำถาม 4 ใบ…' : ''}</p>
       <p className="privacy-note">{preview ? 'โหมดตัวอย่าง · ไม่มีคู่สนทนาจริง' : 'อย่าแชร์เบอร์โทรหรือข้อมูลส่วนตัวในแชต'}</p>
       <div className="chat-status" role="status">
         {endedOwn ? ownReason === 'afk' ? 'คุณออกจากห้องเนื่องจากไม่มีกิจกรรม' : 'คุณออกจากห้องแล้ว'
@@ -282,6 +290,7 @@ export function Chat({ roomId }: { roomId: string }) {
         })}
         <div ref={endOfLog} />
       </div>
+      <IcebreakerPanel open={panel && !blocked} cards={cards} busy={busyCards} loading={loadingCards} error={deckError} onRetry={() => void draw()} onClose={() => setPanel(false)} onChoose={card => void choose(card)} />
       {error && <p role="alert" className="error">{error}</p>}
       <form className="compose" onSubmit={event => { event.preventDefault(); void send() }}>
         <input value={text} maxLength={500} aria-label="ข้อความ" placeholder="พิมพ์ข้อความ…" disabled={blocked}
@@ -295,6 +304,5 @@ export function Chat({ roomId }: { roomId: string }) {
         {!preview && !endedOwn && <Moderation onBlock={() => leave(true)} onReport={report} />}
       </footer>
     </section>
-    {panel && !blocked && <IcebreakerPanel cards={cards} busy={busyCards} onClose={() => setPanel(false)} onChoose={card => void choose(card)} />}
   </main></>
 }

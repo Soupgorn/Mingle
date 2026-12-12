@@ -187,7 +187,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .error { color: #94284b; font-weight: 600; margin-top: 8px; }
 .hero-copy .error { color: #ffbdcb; }
 .chat-layout { display: grid; grid-template-columns: .85fr 1fr; gap: 16px; align-items: stretch; }
-.chat-layout.has-cards { grid-template-columns: minmax(286px, .8fr) minmax(330px, 1.12fr) minmax(218px, .64fr); }
+.chat-layout.has-cards { grid-template-columns: .85fr 1fr; }
 .chat-stage { min-height: 520px; align-content: end; padding: 28px 14px 50px; }
 .scene-label { position: absolute; inset: 15px auto auto 15px; background: var(--paper); padding: 6px 12px; border-radius: 8px; font-weight: 600; }
 .duo { display: grid; width: 100%; grid-template-columns: 1fr 1fr; align-items: end; gap: 5px; }
@@ -195,6 +195,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-title { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
 .chat-title h1 { margin: 0; font-size: 1.8rem; }
 .chat-title button { font-size: .86rem; background: var(--lavender); }
+.chat-title .icebreaker-trigger, .group-room-header .icebreaker-trigger { border: 1px solid #4b3427; border-radius: 12px; background: #ffbf01; color: #4b3427; font-weight: 700; }
 .privacy-note { background: #efeadb; border-radius: 8px; padding: 6px 8px; font-size: .8rem; }
 .chat-status { min-height: 20px; color: #651f62; font-size: .86rem; }
 .message-log { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 6px; }
@@ -216,13 +217,32 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .compose button { min-width: 65px; padding-inline: 10px; }
 .chat-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .chat-actions button { padding: 5px 8px; font-size: .8rem; min-height: 33px; }
-.card-panel { background: var(--lavender); border-radius: 20px 5px 20px 20px; padding: 18px; align-self: start; }
-.card-panel header { display: flex; align-items: center; justify-content: space-between; }
-.card-panel h2 { font-size: 1.4rem; }
-.card-panel header button { min-height: 28px; padding: 0 7px; }
-.card-panel ul { padding: 0; list-style: none; display: grid; gap: 8px; }
-.card-panel li button { width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: start; font-size: .9rem; line-height: 1.4; }
-.mascot { color: #583185; text-align: center; font-size: 4rem; line-height: 1.05; }
+.card-panel { display: grid; gap: 8px; width: 100%; flex: 0 0 auto; padding: 13px 15px; border: 2px solid #4b3427; border-radius: 16px; background: #fff0b2; color: #4b3427; }
+.card-panel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card-panel h2 { margin: 0; font-size: 1.1rem; }
+.card-panel header button { min-width: 40px; min-height: 40px; padding: 0 7px; }
+.card-panel .icebreaker-eyebrow { margin: 0; color: #806b5a; font-size: .78rem; }
+.card-panel .hint { margin: 0; color: #625448; font-size: .83rem; }
+.icebreaker-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.icebreaker-card article, .icebreaker-card-skeleton article { display: grid; align-content: start; gap: 5px; min-height: 112px; padding: 10px; border: 1px solid #6a503a; border-radius: 12px; background: #fff8dd; }
+.icebreaker-card article > span { font-size: 1.15rem; }
+.icebreaker-card article p { margin: 0; overflow-wrap: anywhere; font-weight: 700; }
+.icebreaker-card article button { justify-self: start; min-height: 36px; padding: 4px 9px; border-color: #806b5a; background: #fffaf2; color: #4b3427; font-size: .78rem; }
+.icebreaker-deck-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.icebreaker-deck-actions button, .card-panel .error button { min-height: 40px; }
+.icebreaker-card-skeleton article { --skeleton-tone: color-mix(in oklab, #fff8dd, #806b5a 13%); --skeleton-highlight: color-mix(in oklab, #fff8dd, white 70%); }
+.icebreaker-card-skeleton article > span, .icebreaker-card-skeleton article p { color: transparent; user-select: none; }
+.icebreaker-card-skeleton article > span { width: 1.4em; height: 1.4em; border-radius: 50%; background-color: var(--skeleton-tone); }
+.icebreaker-card-skeleton article p { min-height: 2.8lh; border-radius: 5px; background-color: var(--skeleton-tone); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .icebreaker-card-skeleton article > span, .icebreaker-card-skeleton article p { background-image: linear-gradient(110deg, transparent 36%, var(--skeleton-highlight) 50%, transparent 64%); background-size: 220% 100%; background-attachment: fixed; animation: icebreaker-skeleton-shimmer 1.8s linear infinite; }
+  @keyframes icebreaker-skeleton-shimmer { to { background-position: -220% 0; } }
+}
+@media (forced-colors: active) {
+  .icebreaker-card-skeleton article > span, .icebreaker-card-skeleton article p { forced-color-adjust: none; background-color: GrayText; background-image: none; }
+}
+.card-panel .error { margin: 0; }
 .chat-dialog { border: 1px solid var(--line); max-width: 490px; color: var(--ink); }
 .chat-dialog::backdrop { background-color: rgb(27 15 53 / 58%); }
 .chat-dialog form { display: grid; gap: 8px; }
@@ -294,10 +314,9 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .group-quest header > strong { white-space: nowrap; color: #684698; }
 .group-quest progress { width: 100%; height: 12px; accent-color: #684698; }
 .group-quest button, .icebreaker-panel button { min-height: 44px; }
-.icebreaker-panel { background: #f2f7ed; }
-.icebreaker-panel ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.icebreaker-panel li article { display: grid; align-content: space-between; gap: 12px; min-height: 140px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
-.icebreaker-panel li p { overflow-wrap: anywhere; }
+.icebreaker-panel { background: #fff0b2; }
+.icebreaker-panel .icebreaker-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.icebreaker-panel .icebreaker-card article, .icebreaker-panel .icebreaker-card-skeleton article { min-height: 132px; }
 .icebreaker-note, .icebreaker-message-tag { color: #625270; font-size: .82rem; }
 .icebreaker-message-tag { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 999px; background: #e9ddfa; }
 .group-composer input { flex: 1 1 11rem; min-width: 0; padding: 6px 10px; }
@@ -423,7 +442,6 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .chat-actions button, .card-panel header button { min-height: 44px; }
   .chat-layout { grid-template-columns: minmax(260px, .8fr) minmax(320px, 1fr); }
   .chat-layout.has-cards { grid-template-columns: minmax(260px, .8fr) minmax(320px, 1fr); }
-  .chat-layout.has-cards .card-panel { grid-column: 1 / -1; }
   .conversation { height: min(690px, calc(100dvh - 120px)); min-height: 440px; padding: 16px; }
   .pair-layout { grid-template-columns: minmax(260px, .9fr) minmax(320px, 1fr); gap: 16px; }
   .pair-layout > .stage { min-height: 440px; padding: 20px; }
@@ -435,8 +453,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .shop-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .chat-layout.has-cards { grid-template-columns: minmax(250px, .8fr) minmax(300px, 1fr) minmax(205px, .65fr); }
-  .chat-layout.has-cards .card-panel { grid-column: auto; }
+  .chat-layout.has-cards { grid-template-columns: minmax(250px, .8fr) minmax(300px, 1fr); }
   .conversation { min-height: 500px; }
 }
 

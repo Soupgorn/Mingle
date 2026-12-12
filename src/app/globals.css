@@ -448,11 +448,29 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   --lobby-yellow: #ffbf01;
   --lobby-muted: #806b5a;
   --lobby-border: #ddcdb9;
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   color: var(--lobby-brown);
-  background: var(--lobby-cream);
+  background: transparent;
   font-family: Mali, "Noto Sans Thai", Tahoma, sans-serif;
   padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.lobby-screen::before, .lobby-screen::after { content: ""; position: absolute; inset-inline: 0; pointer-events: none; }
+.lobby-screen::before {
+  inset-block: 0;
+  z-index: -2;
+  background:
+    linear-gradient(180deg, transparent 0 76%, #e9c29f 76% 100%),
+    repeating-linear-gradient(90deg, #fff3e0 0 24px, #f8e6ca 24px 42px, #fff3e0 42px 66px);
+}
+.lobby-screen::after {
+  inset-block-start: 76%;
+  inset-block-end: 0;
+  z-index: -1;
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 31px, rgb(126 82 50 / 22%) 31px 33px),
+    repeating-linear-gradient(90deg, transparent 0 24.8%, rgb(126 82 50 / 16%) 24.8% 25.1%, transparent 25.1% 50%);
 }
 .lobby-screen h1, .lobby-screen h2, .lobby-screen legend, .lobby-screen .brand,
 .lobby-screen .lobby-balance > span { font-family: "Chakra Petch", Mali, "Noto Sans Thai", sans-serif; }
@@ -483,15 +501,19 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   text-decoration: none;
   font-weight: 700;
 }
+.lobby-balance-wrap { display: flex; align-items: center; gap: 5px; }
+.lobby-balance-skeleton, .lobby-quest-skeleton > span { display: block; border-radius: 999px; background: #eadcc9; }
+.lobby-balance-skeleton { width: 54px; height: 14px; }
+.lobby-balance-retry { padding: 2px 5px; border: 0; color: var(--lobby-brown); background: transparent; font-size: .7rem; text-decoration: underline; }
 .lobby-balance > span:last-child { display: inline; }
 .lobby-balance small { color: var(--lobby-muted); font-size: .75rem; }
 .balance-coin { display: inline-block; width: 26px; height: 26px; background: url('/assets/scenes/lobby/balance-coin.svg') center / contain no-repeat; }
 .lobby-layout {
   width: min(1320px, calc(100% - 64px));
-  min-height: min(740px, calc(100dvh - 110px));
+  min-height: min(790px, calc(100dvh - 110px));
   margin: 18px auto 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.03fr) minmax(450px, .97fr);
+  grid-template-columns: minmax(0, 1.8fr) minmax(min(450px, 38vw), .95fr);
   gap: 24px;
   align-items: stretch;
 }
@@ -500,19 +522,19 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   overflow: hidden;
   isolation: isolate;
   min-height: 690px;
-  border: 1px solid #c9aa8e;
-  border-radius: 30px 30px 6px 30px;
-  background: #f4dfc3;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
-.lobby-room::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #fff4e3 0%, #f4dfc3 68%, #c9a37c 68%, #b78c63 100%); }
 .lobby-room-art {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: url('/assets/scenes/lobby/scene-furniture.svg') center bottom / min(100%, 690px) auto no-repeat;
+  z-index: 0;
+  background: url('/assets/scenes/lobby/scene-furniture.svg') center bottom / min(100%, 805px) auto no-repeat;
 }
 .lobby-room-character { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: grid; justify-items: center; }
 .lobby-room-character .character > strong { background: var(--lobby-soft); color: var(--lobby-brown); border: 1px solid var(--lobby-border); font-family: Mali, sans-serif; }
+.lobby-room-character .buddy-registration { transform: scale(1.4, 1.9); transform-origin: center bottom; }
 .lobby-shortcuts { position: absolute; left: 18px; bottom: 20px; display: grid; gap: 10px; }
 .shortcut { display: grid; place-items: center; width: 54px; height: 54px; overflow: hidden; border: 1px solid var(--lobby-border); border-radius: 50%; background-color: var(--lobby-soft); background-position: center; background-repeat: no-repeat; background-size: 36px; font-size: 0; text-decoration: none; }
 .wardrobe-shortcut { background-image: url('/assets/scenes/lobby/wardrobe-shortcut.svg'); }
@@ -573,6 +595,13 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .lobby-panel .scene-choice { min-height: 99px; }
   .lobby-panel .group-choices label { flex-basis: 100%; }
 }
+
+.lobby-balance-retry { padding: 2px 5px; border: 0; color: var(--lobby-brown); background: transparent; font-size: .7rem; text-decoration: underline; }
+.lobby-quest-skeleton { display: grid; gap: 10px; min-height: 130px; align-content: center; }
+.lobby-quest-skeleton > span:first-child { width: 42%; height: 17px; }
+.lobby-quest-skeleton > span:nth-child(2) { width: 76%; height: 12px; }
+.lobby-quest-skeleton > span:nth-child(3) { width: 100%; height: 9px; }
+.lobby-quest-skeleton button { justify-self: start; border: 0; padding: 0; color: #75510a; background: transparent; text-decoration: underline; }
 @media (max-width: 860px) and (min-width: 744px) {
   .lobby-topbar { flex-wrap: wrap; padding-block: 9px; }
   .lobby-topbar .brand { margin-right: auto; }

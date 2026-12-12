@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { LoadingScreen } from '../../../components/loading-screen'
 import { useEffect, useRef, useState } from 'react'
 import type { Profile } from '../../../lib/client/model'
 import {
@@ -119,6 +120,8 @@ export default function Callback() {
     'auth-error': 'เข้าสู่ระบบไม่สำเร็จ',
     'save-error': 'บันทึกตัวละครไม่สำเร็จ',
   }[status]
+  if (status === 'sign-in' || status === 'saving') return <LoadingScreen label={title} />
+
   return <main className="shell paper standalone">
     <h1>{title}</h1>
     {status === 'auth-error' && <Link href="/register?resume=1">กลับไปลองใหม่</Link>}

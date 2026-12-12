@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { LoadingScreen } from './loading-screen'
+
 function isPhoneOrTablet() {
   const userAgent = navigator.userAgent
   const isIPadDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
@@ -19,7 +21,7 @@ export function DeviceAccess({ children }: { children: ReactNode }) {
     return () => narrowViewport.removeEventListener('change', updateAccess)
   }, [])
 
-  if (blocked === null) return <main className="device-checking" role="status">กำลังตรวจสอบอุปกรณ์…</main>
+  if (blocked === null) return <LoadingScreen label="กำลังเตรียมหน้าเว็บ…" />
   if (blocked) return <main className="device-notice" aria-labelledby="device-notice-title">
     <div className="brand"><span aria-hidden="true">✿</span> mingle</div>
     <h1 id="device-notice-title">เปิด mingle บนคอมพิวเตอร์</h1>

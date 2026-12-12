@@ -1,0 +1,32 @@
+.mingle-loading-screen {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  background: repeating-linear-gradient(90deg, #fff3e0 0 24px, #f8e4c8 24px 48px);
+  color: #4b3427;
+  font: 500 15px/24px Mali, Tahoma, sans-serif;
+}
+.mingle-loading-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-width: min(280px, 100%);
+  padding: 24px 28px;
+  border: 1.5px solid #ddcdb9;
+  border-radius: 20px;
+  background: #fffaf2;
+}
+.mingle-loading-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 30px/40px "Chakra Petch", Mali, sans-serif;
+}
+.mingle-loading-brand span, .mingle-loading-dots i { width: 8px; height: 8px; border-radius: 50%; background: #e55251; }
+.mingle-loading-dots { display: flex; gap: 6px; }
+.mingle-loading-dots i { animation: mingle-loading-pulse .9s alternate infinite; }
+.mingle-loading-dots i:nth-child(2) { background: #ffbf01; animation-delay: .15s; }
+.mingle-loading-dots i:nth-child(3) { background: #4b3427; animation-delay: .3s; }
+@keyframes mingle-loading-pulse { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .mingle-loading-dots i { animation: none; } }

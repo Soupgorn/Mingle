@@ -37,7 +37,12 @@ async function openGroupDeck(
   let cards: Card[] | null = null;
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (apiKey) {
-    const topics = await generateTopics(apiKey, { scene: location, messages: [], interests: [] }, history);
+    const { data: recentMessages, error: messageError } = await db.from('group_messages').select('text')
+      .eq('room_id', roomId).order('id', { ascending: false }).limit(20);
+    const messages = !messageError && Array.isArray(recentMessages)
+      ? recentMessages.slice().reverse().map(message => message.text).filter((text): text is string => typeof text === 'string' && Boolean(text.trim()))
+      : [];
+    const topics = await generateTopics(apiKey, { scene: location, messages, interests: [] }, history);
     if (topics) {
       const aiCards = topics.map(topic => card(topic.text, 'ai'));
       const aiTexts = new Set(aiCards.map(item => item.text));

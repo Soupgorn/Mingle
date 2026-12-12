@@ -43,6 +43,9 @@ export async function openDeck(
   let topics: Topic[] | null = null;
   const apiKey = process.env.OPENROUTER_API_KEY;
 
+  if (!room.ai_allowed) console.info('[icebreaker-ai] disabled');
+  else if (!apiKey) console.warn('[icebreaker-ai] missing-api-key');
+
   if (room.ai_allowed && apiKey) {
     if (mode === 'open' && history.length) {
       const { data, error } = await db.from('room_icebreaker_pools').select('pool').eq('room_id', roomId).maybeSingle();
@@ -61,6 +64,7 @@ export async function openDeck(
       }
       const { data: recentMessages, error: messageError } = await db.from('messages').select('text')
         .eq('room_id', roomId).order('id', { ascending: false }).limit(20);
+      if (messageError) console.warn('[icebreaker-ai] context-message-query-failed');
       const messages = !messageError && Array.isArray(recentMessages)
         ? recentMessages.slice().reverse().map(message => message.text).filter((text): text is string => typeof text === 'string' && Boolean(text.trim()))
         : [];

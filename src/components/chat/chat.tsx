@@ -339,7 +339,7 @@ export function Chat({ roomId }: { roomId: string }) {
 
       <section className="chat-panel" aria-label={panel ? 'เลือกการ์ดคำถาม' : 'ห้องสนทนา'}>
         <div className="chat-panel-conversation" hidden={panel}>
-          <header className="chat-panel-header"><div className="chat-panel-heading"><h1>ช่องพูดคุย</h1><img src="/assets/chat/mascot-host.svg" alt="" /></div>
+          <header className="chat-panel-header"><div className="chat-panel-heading"><h1>ช่องพูดคุย</h1><img src="/assets/chat/mascot-host.png" alt="" /></div>
             <div className="chat-panel-tools"><span className={'online-pill' + (offline ? ' is-offline' : '')}><i />{offline ? 'กำลังเชื่อมต่อ' : 'ออนไลน์'}</span>
               <button className="chat-question-button" type="button" disabled={blocked || busyCards} onClick={() => void draw()}>✦ การ์ดคำถาม</button>
               {!preview && <Moderation onBlock={() => leave(true)} onReport={report}>{actions => <details className="chat-more-menu"><summary aria-label="ตัวเลือกเพิ่มเติม">•••</summary><div className="chat-more-list"><button type="button" onClick={() => void leave(false, true)}>{ended ? 'หาคนคุยใหม่' : 'ข้ามและหาคนใหม่'}</button><button type="button" onClick={actions.report}>รายงาน</button><button type="button" onClick={actions.block}>บล็อก</button></div></details>}</Moderation>}
@@ -364,7 +364,7 @@ export function Chat({ roomId }: { roomId: string }) {
               const avatar = own ? mineAvatar : otherAvatar
               return <div className={'chat-message-row ' + (own ? 'mine' : 'other') + (message.kind === 'deck' ? ' deck-message' : '')} key={message.id}>
                 {!own && <div className="chat-thumb-wrap">{showMeta && <Character small name="" avatar={avatar} />}</div>}
-                {message.kind === 'deck' ? <article className="chat-question-ticket"><img src="/assets/chat/ticket-selected.svg" alt="" /><span className="chat-ticket-mascot"><img src="/assets/chat/mascot-host.svg" alt="" /></span><div><small>mingle ชวนคุย:</small><p>{message.text}</p></div></article> : <div className="chat-bubble-wrap">
+                {message.kind === 'deck' ? <article className="chat-question-ticket"><img src="/assets/chat/ticket-selected.svg" alt="" /><span className="chat-ticket-mascot"><img src="/assets/chat/mascot-host.png" alt="" /></span><div><small>mingle ชวนคุย:</small><p>{message.text}</p></div></article> : <div className="chat-bubble-wrap">
                   <p className="chat-message-bubble">{message.text}</p>{showMeta && <small>{own ? 'คุณ' : other} · {new Date(message.created_at ?? Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</small>}
                 </div>}
                 {own && <div className="chat-thumb-wrap">{showMeta && <Character small name="" avatar={avatar} />}</div>}

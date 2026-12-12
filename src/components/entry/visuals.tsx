@@ -3,7 +3,7 @@ import type { Avatar } from '../../lib/client/model'
 import { defaultRegistrationAvatar, isRegistrationBase, registrationLayers } from '../../lib/client/registration-assets'
 
 export function TopBar({ variant, balance, balanceLoading, balanceError, onRetryBalance }: {
-  variant?: 'lobby' | 'chat'
+  variant?: 'lobby' | 'chat' | 'shop'
   balance?: number | null
   balanceLoading?: boolean
   balanceError?: boolean
@@ -11,17 +11,18 @@ export function TopBar({ variant, balance, balanceLoading, balanceError, onRetry
 }) {
   const lobby = variant === 'lobby'
   const chat = variant === 'chat'
-  const designed = lobby || chat
-  return <header className={'topbar' + (lobby ? ' lobby-topbar' : '') + (chat ? ' lobby-topbar chat-topbar' : '')}>
+  const shop = variant === 'shop'
+  const designed = lobby || chat || shop
+  return <header className={'topbar' + (designed ? ' lobby-topbar' : '') + (chat ? ' chat-topbar' : '')}>
     <Link href={designed ? '/lobby' : '/'} className="brand" aria-label="mingle หน้าหลัก">
       {designed ? <>mingle<span aria-hidden="true" className="brand-dot" /></> : <><span aria-hidden="true">✿</span> mingle</>}
     </Link>
     {designed && <nav aria-label="เมนูหลัก">
       <Link href="/lobby" aria-current={lobby ? 'page' : undefined}>บ้าน</Link><Link href="/lobby#conversation" aria-current={chat ? 'page' : undefined}>คุย</Link>
-      <span aria-disabled="true" title="เร็ว ๆ นี้">เพื่อน</span><Link href="/shop">ร้านค้า</Link><Link href="/settings">ห้องเรา</Link>
+      <span aria-disabled="true" title="เร็ว ๆ นี้">เพื่อน</span><Link href="/shop" aria-current={shop ? 'page' : undefined}>ร้านค้า</Link><Link href="/settings">ห้องเรา</Link>
     </nav>}
     {designed && <div className="lobby-balance-wrap">
-      <Link className="lobby-balance" href="/shop" aria-label={`ยอดเหรียญ ${balance ?? 'กำลังโหลด'} ไปที่ร้านค้า`}>
+      <Link className="lobby-balance" href={shop ? '/topup' : '/shop'} aria-label={`ยอดเหรียญ ${balance ?? 'กำลังโหลด'} ไปที่ร้านค้า`}>
         <span aria-hidden="true" className="balance-coin" />
         {balanceLoading && balance == null ? <span className="lobby-balance-skeleton" aria-hidden="true" />
           : <span>{balance?.toLocaleString('th-TH') ?? '—'}</span>}

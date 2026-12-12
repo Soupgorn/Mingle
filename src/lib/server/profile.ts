@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomInt } from 'node:crypto';
 import { filterMessage } from '@/lib/filter';
+import { isRegistrationBase, registrationItems } from '@/lib/client/registration-assets';
 import { checkDatabase, HttpError, serviceClient } from './auth';
 import { requireString } from './request';
 
@@ -35,8 +36,7 @@ export function validatedAlias(value: unknown): string {
 }
 
 export function validatedAvatar(value: unknown): Record<string, string | null> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpError(422, 'invalid-avatar');
-  const input = value as Record<string, unknown>;
+  const input = avatarObject(value);
   if (Object.keys(input).some(key => !slots.some(slot => slot === key))) throw new HttpError(422, 'invalid-avatar');
   const avatar: Record<string, string | null> = {};
   for (const slot of slots) {
@@ -50,4 +50,58 @@ export function validatedAvatar(value: unknown): Record<string, string | null> {
     }
   }
   return avatar;
+}
+
+const starterSlots = { starterTop: 'top', starterBottom: 'bottom', starterShoes: 'shoes' } as const;
+
+function avatarObject(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpError(422, 'invalid-avatar');
+  return value as Record<string, unknown>;
+}
+
+export function validatedRegistrationAvatar(value: unknown, { legacyPreview = false } = {}) {
+  const input = avatarObject(value);
+  const { base } = input;
+  if (!isRegistrationBase(base)) throw new HttpError(422, 'invalid-avatar');
+  const legacy = Object.fromEntries(Object.entries(input).filter(([key]) =>
+    key !== 'base' && !Object.hasOwn(starterSlots, key)));
+  if (!legacyPreview && Object.keys(legacy).length > 0) {
+    throw new HttpError(422, 'invalid-avatar');
+  }
+
+  const avatar: Record<string, string | null> = { ...(legacyPreview ? validatedAvatar(legacy) : {}), base };
+  for (const [key, slot] of Object.entries(starterSlots)) {
+    const itemId = input[key];
+    if (itemId == null) continue;
+    if (typeof itemId !== 'string' || !registrationItems.some(item =>
+      item.id === itemId && item.slot === slot && (legacyPreview || item.base === base))) {
+      throw new HttpError(422, 'invalid-avatar');
+    }
+    avatar[key] = itemId;
+  }
+  return avatar;
+}
+
+export function validatedAvatarPatch(value: unknown) {
+  const { base, ...other } = avatarObject(value);
+  const patch = Object.fromEntries(Object.entries(validatedAvatar(other)).filter(([key]) => Object.hasOwn(other, key)));
+  if (base !== undefined) {
+    if (!isRegistrationBase(base)) throw new HttpError(422, 'invalid-avatar');
+    patch.base = base;
+  }
+
+  return patch;
+}
+
+export async function patchAvatar(db: Database, userId: string, patch: Record<string, string | null>) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = await readProfile(db, userId);
+    if (!current) throw new HttpError(404, 'profile-not-found');
+    const { data, error } = await db.from('profiles')
+      .update({ avatar: { ...current.avatar, ...patch } }).eq('id', userId)
+      .filter('avatar', 'eq', JSON.stringify(current.avatar)).select(profileFields).maybeSingle();
+    checkDatabase(error);
+    if (data) return { profile: data };
+  }
+  throw new HttpError(409, 'avatar-save-conflict');
 }

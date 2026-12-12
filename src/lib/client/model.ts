@@ -22,7 +22,7 @@ export const interests = [
   ['food', 'อาหาร'], ['travel', 'ท่องเที่ยว'], ['tech', 'เทคโนโลยี'], ['art', 'ศิลปะและการ์ตูน'],
 ]
 
-export type Avatar = Record<string, string>
+export type Avatar = Record<string, string | null | undefined>
 export type Profile = { id: string; alias: string; avatar: Avatar | null; age_confirmed_at: string | null; ai_enabled: boolean }
 export type Card = { id: string; text: string; source?: 'mock' | 'ai' | 'more' }
 export type Message = { id: number; sender: 'a' | 'b'; text: string; kind?: string }

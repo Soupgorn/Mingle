@@ -2,6 +2,10 @@
 
 One line per decision or failure, newest first.
 
+- 12 Dec: implemented registration redesign on codex/registration-redesign. Public Figma labels reviewed; guest export unavailable. Skipped Cloudflare Workers and deployment per user. Local checks recorded in the registration plan.
+- 12 Dec: added first-visit welcome dialog from the new Figma reference, expanded boy wardrobe to keep both unmarked shirt options, and removed the marked cat sweater from boy choices.
+- 12 Dec: drafted the registration redesign plan from the four supplied registration frames and the current Google OAuth and profile code.
+
 - 12 Dec: fast-forwarded `master` to `codex/mingle-sprints`, then to `codex/lobby-redesign`; Sprint 1–7 integration and the approved PC-only lobby work are now on local `master`. No push or tests.
 - 12 Dec: started both v0.4 sprints on local integration and task branches after reverting the earlier Sprint 2-only work. SQL, API and UI use a shared profile, queue, room membership and message contract.
 - 12 Dec: integrated both sprint lanes, fixed review findings around card persistence and stale rooms, verified local migrations and preview interactions. The Google OAuth demo and owner review of Terms are pending.

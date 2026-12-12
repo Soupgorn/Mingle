@@ -6,7 +6,7 @@ export const hasBackend = Boolean(url && key)
 
 export function browserClient() {
   if (!url || !key) throw new Error('ยังไม่ได้ตั้งค่า Supabase')
-  return createBrowserClient(url, key)
+  return createBrowserClient(url, key, { auth: { detectSessionInUrl: false } })
 }
 
 export function tabId() {

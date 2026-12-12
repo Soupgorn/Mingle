@@ -4,7 +4,7 @@ Status values: WAITING, READY, IN PROGRESS, DONE, BLOCKED, FAIL.
 Current design: [Design v0.4](../../docs/design-v0.4.md)
 Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
 
-Current implementation follows Design v0.4. The three code paths work in isolated task branches, with `codex/mingle-sprints` as the local integration branch.
+`master` now contains the integrated Sprint 1–7 work and the lobby redesign with PC-only access. Older sprint/task branches remain as historical source branches; their finished changes are represented in the integration history.
 
 | Work | Sprint items | Status | Branch |
 | --- | --- | --- | --- |

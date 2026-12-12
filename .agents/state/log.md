@@ -2,6 +2,7 @@
 
 One line per decision or failure, newest first.
 
+- 12 Dec: fast-forwarded `master` to `codex/mingle-sprints`, then to `codex/lobby-redesign`; Sprint 1–7 integration and the approved PC-only lobby work are now on local `master`. No push or tests.
 - 12 Dec: started both v0.4 sprints on local integration and task branches after reverting the earlier Sprint 2-only work. SQL, API and UI use a shared profile, queue, room membership and message contract.
 - 12 Dec: integrated both sprint lanes, fixed review findings around card persistence and stale rooms, verified local migrations and preview interactions. The Google OAuth demo and owner review of Terms are pending.
 

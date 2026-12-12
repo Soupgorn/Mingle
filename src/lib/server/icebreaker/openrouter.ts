@@ -142,7 +142,7 @@ export async function generateTopics(
         status,
         latencyMs: Date.now() - attemptStartedAt,
       });
-      if ((status === 401 || status === 403) || (status !== 429 && status < 500) || attempt === 2) {
+      if ((status === 401 || status === 403) || (status !== 408 && status !== 429 && status < 500) || attempt === 2) {
         return fallback(context, history, status === 401 || status === 403 ? 'provider-unauthorized' : 'provider-http-failure', model, attempt, startedAt);
       }
       continue;

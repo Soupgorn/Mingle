@@ -79,6 +79,37 @@ test('retries one invalid model response and then returns validated topics', asy
   assert.equal(result.source, 'model');
 });
 
+test('retries HTTP 408 once and accepts the second response', async t => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return calls === 1 ? response('', 408) : response(JSON.stringify({ topics: validTopics }));
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const result = await generateTopics('test-key', context, [], []);
+
+  assert.equal(calls, 2);
+  assert.equal(result.source, 'model');
+});
+
+test('falls back when the model returns only one valid topic', async t => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return response(JSON.stringify({ topics: [validTopics[0]] }));
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const result = await generateTopics('test-key', context, [], []);
+
+  assert.equal(calls, 2);
+  assert.equal(result.source, 'fallback');
+  assert.equal(result.topics.length, 2);
+});
+
 test('does not retry an unauthorized provider response and returns fallback topics', async t => {
   const originalFetch = globalThis.fetch;
   let calls = 0;

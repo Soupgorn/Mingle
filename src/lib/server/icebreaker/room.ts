@@ -4,6 +4,8 @@ import { rpc } from '../request';
 import { card, followUpDeck, mockDeck } from './deck';
 import type { Card, Topic } from './deck';
 import { generateTopics } from './openrouter';
+import { fallbackTopics } from './fallback';
+import { prepareContextMessages } from './context';
 
 type Database = ReturnType<typeof serviceClient>;
 type Room = {
@@ -13,6 +15,9 @@ type Room = {
   icebreaker: Card[] | null;
   icebreaker_at: string | null;
   icebreaker_history: string[];
+  a_alias: string;
+  b_alias: string;
+  own_slot: 'a' | 'b';
 };
 
 export async function activeRoom(db: Database, roomId: string, userId: string): Promise<Room> {
@@ -21,11 +26,11 @@ export async function activeRoom(db: Database, roomId: string, userId: string): 
   checkDatabase(ownError);
   if (!own) throw new HttpError(403, 'not-member');
   const { data, error } = await db.from('rooms')
-    .select('location,interests,ai_allowed,icebreaker,icebreaker_at,icebreaker_history,a_left_at,b_left_at')
+    .select('location,interests,ai_allowed,icebreaker,icebreaker_at,icebreaker_history,a_alias,b_alias,a_left_at,b_left_at')
     .eq('id', roomId).maybeSingle();
   checkDatabase(error);
   if (!data || data.a_left_at || data.b_left_at) throw new HttpError(409, 'peer-left');
-  return data as Room;
+  return { ...data, own_slot: own.slot } as Room;
 }
 
 export async function openDeck(
@@ -62,24 +67,30 @@ export async function openDeck(
         const retryAfter = Math.max(1, Math.ceil((lastAt + 30_000 - Date.now()) / 1000));
         throw new HttpError(429, 'icebreaker-cooldown', { retryAfter });
       }
-      const { data: recentMessages, error: messageError } = await db.from('messages').select('text')
-        .eq('room_id', roomId).order('id', { ascending: false }).limit(20);
+      const { data: recentMessages, error: messageError } = await db.from('messages').select('sender,text,kind')
+        .eq('room_id', roomId).eq('kind', 'text').order('id', { ascending: false }).limit(20);
       if (messageError) console.warn('[icebreaker-ai] context-message-query-failed');
       const messages = !messageError && Array.isArray(recentMessages)
-        ? recentMessages.slice().reverse().map(message => message.text).filter((text): text is string => typeof text === 'string' && Boolean(text.trim()))
+        ? prepareContextMessages(recentMessages.slice().reverse(), row => row.sender === room.own_slot ? 'You' : 'A', [room.a_alias, room.b_alias])
         : [];
-      topics = await generateTopics(apiKey, {
+      const generated = await generateTopics(apiKey, {
         scene: room.location,
         messages,
         interests: messages.length ? [] : room.interests ?? [],
-      }, history);
-      if (topics) {
+      }, history, [room.a_alias, room.b_alias]);
+      topics = generated.topics;
+      if (generated.source === 'model') {
         cards = [...topics.map(topic => card(topic.text, 'ai')), ...mockDeck(room.location, history, 2)];
       }
     }
   }
 
-  cards ??= mockDeck(room.location, history);
+  if (!cards) {
+    if (room.ai_allowed && apiKey) {
+      topics = fallbackTopics(room.interests ?? [], history);
+      cards = [...topics.map(topic => card(topic.text, 'ai')), ...mockDeck(room.location, history, 2)];
+    } else cards = mockDeck(room.location, history);
+  }
   const saved = await rpc(db, 'set_icebreaker', {
     ...args, p_cards: cards, p_pool: topics ? { topics } : null, p_expected_history: history,
   });

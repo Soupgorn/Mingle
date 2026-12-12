@@ -8,6 +8,12 @@ One line per decision or failure, newest first.
 - 12 Dec: user screenshot showed a cafe preset question, confirming the displayed card was fallback rather than AI output. Started relevance polish to prioritize latest chat context, identify preset cards, and show only two AI-slot skeletons.
 - 12 Dec: local `.env.local` contains an OpenRouter key setting, but the active room's `ai_allowed` state and provider result remain unverified. Added safe server-side diagnostic logging on the task branch. UI review found retry-mode and “more” action-label issues; fixes are in progress.
 - 12 Dec: merged context-first prompt and safe AI failure logs after reviewer PASS. Merged two-slot skeleton and retry fixes after reviewer PASS. Integrated typecheck and diff check passed. No automated tests were run.
+- 12 Dec: started endpoint-hardening work from the supplied implementation spec. Preserving current app routes; spec's referenced demo file is absent. User chose to leave the existing OpenRouter key unchanged and approved a conservative explicit-phrase safety starter set.
+- 12 Dec: endpoint-core review found HTTP 408 missing from retryable responses. Sent back for fix and test. Kept the exactly-two-valid-topics acceptance because the supplied spec requires two topics.
+- 12 Dec: merged endpoint core after reviewer PASS. Server unit tests passed (15), scoped typecheck passed, and 408 retry coverage was added.
+- 12 Dec: started server integration for anonymized context and the user-approved conservative safety pre-check. Client safety feedback is a separate non-overlapping task.
+- 12 Dec: integration workers could not edit their assigned worktrees in the available sandbox; continuing the endpoint integration in role mode as required by AGENTS.md.
+- 12 Dec: user narrowed the endpoint integration to context relevance only; safety pre-check is deferred. Context now uses actual sender/member IDs only for server-side mapping, filters non-text/private content, redacts aliases, and truncates messages to 300 characters.
 
 - 12 Dec: merged the RE Connect Figma lobby refresh into master alongside the current registration flow; typecheck and production build passed. Tester and Cloudflare Workers were skipped as requested.
 - 12 Dec: implemented registration redesign on codex/registration-redesign. Public Figma labels reviewed; guest export unavailable. Skipped Cloudflare Workers and deployment per user. Local checks recorded in the registration plan.

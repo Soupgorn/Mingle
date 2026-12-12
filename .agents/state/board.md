@@ -18,6 +18,8 @@ Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
 | Icebreaker AI context | Up to 20 recent text messages for direct/group rooms | DONE locally; reviewer PASS; merged to master | codex/icebreaker-ai-context |
 | [Icebreaker on-demand UI](../../docs/superpowers/plans/2026-12-12-icebreaker-context-and-loading.md) | Click-to-load deck; per-card skeletons | DONE locally; reviewer PASS; merged to master | codex/icebreaker-on-demand |
 | Icebreaker relevance polish | Context-first prompts, two AI-slot skeletons, safe failure diagnostics | DONE locally; reviewer PASS; merged to master | codex/icebreaker-context-relevance, codex/icebreaker-partial-skeletons |
+| [AI Icebreaker endpoint core](../../docs/superpowers/plans/2026-12-12-ai-icebreaker-endpoint.md) | Prompt, validation, retry, interest fallback | DONE locally; reviewer PASS; merged to master | codex/icebreaker-endpoint-core |
+| AI Icebreaker context integration | Anonymized recent messages, actual sender mapping, filtering and truncation | IN PROGRESS | codex/icebreaker-endpoint-role |
 
 T1–T10 below are from [spec v0.1](../../docs/spec.md) and do not apply to v0.4.
 

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { sharedIcebreakerQuestions } from '../../lib/icebreaker-presets'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Avatar } from '../../lib/client/model'
@@ -31,6 +32,7 @@ export function GroupChat({ roomId }: { roomId: string }) {
   const [notice, setNotice] = useState('')
   const [quest, setQuest] = useState<Quest | null>(null)
   const [cards, setCards] = useState<IcebreakerCard[]>([])
+  const [loadingInitialCards, setLoadingInitialCards] = useState(true)
   const [refreshingCards, setRefreshingCards] = useState(false)
   const [claimingQuest, setClaimingQuest] = useState(false)
   const [balance, setBalance] = useState<number | null>(null)
@@ -38,6 +40,10 @@ export function GroupChat({ roomId }: { roomId: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const log = useRef<HTMLOListElement>(null)
   const stayAtEnd = useRef(true)
+  const loadingCards = refreshingCards || loadingInitialCards
+  const displayedCards = loadingCards
+    ? sharedIcebreakerQuestions.slice(0, 2).map((text, index) => ({ id: 'preset-preview-' + index, text, source: 'mock' }))
+    : cards
   const lastMessage = room?.messages.at(-1)?.id
 
   useEffect(() => {
@@ -51,7 +57,7 @@ export function GroupChat({ roomId }: { roomId: string }) {
         ])
         if (active) { setQuest(nextQuest); setCards(icebreakers.cards) }
       } catch (problem) { if (active) setError(errorMessage(problem)) }
-      finally { if (active) timer = setTimeout(load, 10000) }
+      finally { if (active) { setLoadingInitialCards(false); timer = setTimeout(load, 10000) } }
     }
     void load()
     return () => { active = false; clearTimeout(timer) }
@@ -200,7 +206,11 @@ export function GroupChat({ roomId }: { roomId: string }) {
       </form>}
       {room?.status === 'active' && <section className="icebreaker-panel" aria-labelledby="icebreaker-title">
         <header><div><p className="daily-quest-label">คำถามที่ใช้ร่วมกันในห้อง</p><h2 id="icebreaker-title">การ์ดชวนคุย</h2></div><button type="button" disabled={refreshingCards || busy} onClick={() => void refreshCards()}>{refreshingCards ? 'กำลังสุ่ม…' : 'สุ่มการ์ดใหม่'}</button></header>
-        {cards.length ? <ul>{cards.map(card => <li key={card.id}><article><p>{card.text}</p><button type="button" disabled={busy} onClick={() => void sendCard(card)}>ส่งการ์ดนี้ในแชต</button></article></li>)}</ul> : <p role="status">กำลังโหลดการ์ดคำถาม…</p>}
+        <p className="visually-hidden" role="status">{loadingCards ? 'กำลังเตรียมการ์ดคำถามเพิ่ม 2 ใบ' : ''}</p>
+        <ul aria-busy={loadingCards}>
+          {displayedCards.map(card => <li key={card.id}><article><p>{card.text}</p><button type="button" disabled={busy || loadingCards} onClick={() => void sendCard(card)}>ส่งการ์ดนี้ในแชต</button></article></li>)}
+          {loadingCards && [0, 1].map(slot => <li key={slot} className="question-card-skeleton" aria-hidden="true" />)}
+        </ul>
         <p className="icebreaker-note">การ์ดคำถามจะไม่ถูกนับเป็นความคืบหน้าภารกิจ</p>
       </section>}
       {notice && <p role="status">{notice}</p>}

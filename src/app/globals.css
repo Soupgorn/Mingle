@@ -867,3 +867,13 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .matching-mascot { margin-top: 12px; }
   .matching-avatar, .found-person { transform: translateX(-50%) scale(.82); transform-origin: center bottom; }
 }
+
+.question-card-skeleton {
+  min-height: 62px;
+  border-radius: 12px;
+  background: #eadcc9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .question-card-skeleton { animation: question-card-pulse 1.6s ease-in-out infinite alternate; }
+  @keyframes question-card-pulse { to { opacity: .55; } }
+}

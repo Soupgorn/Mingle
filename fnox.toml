@@ -7,6 +7,9 @@
 # You can't read encrypted values back (only CI + staff can) - keep your own copy.
 # Install fnox: https://fnox.jdx.dev  (or: mise use -g fnox)
 
+# Secrets are encrypted by default. Use --provider plain only for non-secret values.
+default_provider = "age"
+
 [providers.age]
 type = "age"
 recipients = [

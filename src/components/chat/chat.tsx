@@ -33,6 +33,7 @@ export function Chat({ roomId }: { roomId: string }) {
   const [busyCards, setBusyCards] = useState(false)
   const [loadingCards, setLoadingCards] = useState(false)
   const [deckError, setDeckError] = useState('')
+  const [retryDeckMode, setRetryDeckMode] = useState<'open' | 'more'>('open')
   const [typing, setTyping] = useState(false)
   const [offline, setOffline] = useState(false)
   const [ended, setEnded] = useState(false)
@@ -193,6 +194,7 @@ export function Chat({ roomId }: { roomId: string }) {
     setPanel(true)
     if (mode === 'open' && cards.length) return
     if (busyCards) return
+    setRetryDeckMode(mode)
     setBusyCards(true)
     setLoadingCards(true)
     setDeckError('')
@@ -290,7 +292,7 @@ export function Chat({ roomId }: { roomId: string }) {
         })}
         <div ref={endOfLog} />
       </div>
-      <IcebreakerPanel open={panel && !blocked} cards={cards} busy={busyCards} loading={loadingCards} error={deckError} onRetry={() => void draw()} onClose={() => setPanel(false)} onChoose={card => void choose(card)} />
+      <IcebreakerPanel open={panel && !blocked} cards={cards} busy={busyCards} loading={loadingCards} error={deckError} onRetry={() => void draw(retryDeckMode)} onClose={() => setPanel(false)} onChoose={card => void choose(card)} />
       {error && <p role="alert" className="error">{error}</p>}
       <form className="compose" onSubmit={event => { event.preventDefault(); void send() }}>
         <input value={text} maxLength={500} aria-label="ข้อความ" placeholder="พิมพ์ข้อความ…" disabled={blocked}

@@ -1,18 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { sharedIcebreakerQuestions } from '../../icebreaker-presets';
 
 export type Card = { id: string; text: string; source: 'mock' | 'ai' | 'more' };
 export type Topic = { text: string; followUps: string[] };
-
-const shared = [
-  'เรื่องเล็ก ๆ อะไรที่ทำให้วันนี้ดีขึ้น?',
-  'ถ้าได้เรียนทักษะใหม่หนึ่งอย่างฟรี ๆ จะเลือกอะไร?',
-  'ช่วงนี้มีอะไรที่อยากแนะนำให้คนอื่นลองไหม?',
-  'วันหยุดที่ชอบใช้เวลาแบบไหน?',
-  'ถ้ามีเวลาเพิ่มวันละชั่วโมง จะเอาไปทำอะไร?',
-  'มีเพลงไหนที่ฟังแล้วอารมณ์ดีเสมอ?',
-  'อยากนัดเพื่อนไปทำกิจกรรมอะไรสักอย่าง?',
-  'มีเมนูไหนที่กินได้บ่อยโดยไม่เบื่อ?',
-];
 
 const scenes: Record<string, readonly string[]> = {
   cafe: [
@@ -65,7 +55,7 @@ export function card(text: string, source: 'mock' | 'ai'): Card {
 
 export function mockDeck(location: string, history: readonly string[], size = 4): Card[] {
   const preferred = Object.hasOwn(scenes, location) ? scenes[location] : [];
-  const candidates = [...preferred, ...shared];
+  const candidates = [...preferred, ...sharedIcebreakerQuestions];
   const unused = candidates.filter(text => !history.includes(text));
   const reused = candidates.filter(text => history.includes(text));
   return [...unused, ...reused].slice(0, size).map(text => card(text, 'mock'));

@@ -1,5 +1,6 @@
 # Deploy image for Cloud Run (added by YWC21 deploy staff).
-# Runs the app as a plain Node Next.js server (`next build` + `next start` on 8080),
+# Runs the app as a plain Node Next.js server (`next build`, then cloudrun-server.mjs on 8080;
+# see that file for why it is used instead of `next start`),
 # NOT via OpenNext/Cloudflare Workers - the Cloudflare files are left untouched and unused here.
 # NEXT_PUBLIC_* values are passed as build args (Next inlines them into the client
 # bundle; they are public by design). Server secrets are NOT baked in: they are
@@ -24,4 +25,4 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app /app
 USER node
 EXPOSE 8080
-CMD ["node_modules/.bin/next", "start", "-p", "8080"]
+CMD ["node", "cloudrun-server.mjs"]

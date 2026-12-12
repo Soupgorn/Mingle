@@ -19,3 +19,4 @@ type = "plain"
 
 [secrets]
 OPENROUTER_MODEL= { provider = "plain", value = "nvidia/nemotron-3.5-lightning:free" }
+CLOUDRUN_PUBLIC_URL= { provider = "plain", value = "https://hel-mugcpa7lva-eu.a.run.app" }

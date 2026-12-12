@@ -271,7 +271,7 @@ export function Chat({ roomId }: { roomId: string }) {
         else if (cards.length) setPanel(true)
         else void draw()
       }}>✦ การ์ดคำถาม</button></header>
-      <p className="visually-hidden" role="status" aria-live="polite">{loadingCards ? 'กำลังเตรียมการ์ดคำถาม 4 ใบ…' : ''}</p>
+      <p className="visually-hidden" role="status" aria-live="polite">{loadingCards ? 'กำลังเตรียมการ์ดคำถาม AI 2 ใบ…' : ''}</p>
       <p className="privacy-note">{preview ? 'โหมดตัวอย่าง · ไม่มีคู่สนทนาจริง' : 'อย่าแชร์เบอร์โทรหรือข้อมูลส่วนตัวในแชต'}</p>
       <div className="chat-status" role="status">
         {endedOwn ? ownReason === 'afk' ? 'คุณออกจากห้องเนื่องจากไม่มีกิจกรรม' : 'คุณออกจากห้องแล้ว'

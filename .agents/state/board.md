@@ -9,6 +9,7 @@ Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
 | Work | Sprint items | Status | Branch |
 | --- | --- | --- | --- |
 | Next.js / OpenNext setup | S1-B1 | DONE locally | codex/mingle-sprints |
+| RE Connect Figma lobby visual refresh | Supplied character layers, room artwork and progressive loading | Integrated to master | codex/mingle-sprints |
 | Schema, RLS, atomic matching, moderation, room lifecycle | S1-A1, S1-A3, S1-A4, S2-A1, S2-A2, S2-A3 | DONE locally | codex/sprint-data |
 | Profile, queue, room and safety routes, icebreakers | S1-A2, S1-A3, S1-A4, S2-A1, S2-A2, S2-A3 | Integrated; two-account verification pending | codex/sprint-api |
 | Login, lobby, chat, safety and icebreaker UI | S1-B2, S1-B3, S2-B1, S2-B2 | Integrated; live verification and Terms review pending | codex/sprint-web |

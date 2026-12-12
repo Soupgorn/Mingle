@@ -8,6 +8,7 @@ import { requireString } from './request';
 const animals = ['นกฮูก', 'แมว', 'จิ้งจอก', 'กระต่าย', 'แพนด้า', 'เพนกวิน'];
 const colors = ['สีส้ม', 'สีฟ้า', 'สีม่วง', 'สีชมพู', 'สีเขียว', 'สีเหลือง'];
 const slots = ['hat', 'outfit', 'frame', 'bubble'] as const;
+const starterSlots = { starterTop: 'top', starterBottom: 'bottom', starterShoes: 'shoes' } as const;
 const profileFields = 'id,alias,avatar,age_confirmed_at,ai_enabled';
 type Database = ReturnType<typeof serviceClient>;
 
@@ -37,8 +38,19 @@ export function validatedAlias(value: unknown): string {
 
 export function validatedAvatar(value: unknown): Record<string, string | null> {
   const input = avatarObject(value);
-  if (Object.keys(input).some(key => !slots.some(slot => slot === key))) throw new HttpError(422, 'invalid-avatar');
+  if (Object.keys(input).some(key => !slots.some(slot => slot === key) && !Object.hasOwn(starterSlots, key) && key !== 'base')) throw new HttpError(422, 'invalid-avatar');
   const avatar: Record<string, string | null> = {};
+  if (input.base !== undefined && input.base !== 'male' && input.base !== 'female') throw new HttpError(422, 'invalid-avatar');
+  if (input.base === 'male' || input.base === 'female') avatar.base = input.base;
+  for (const [key, slot] of Object.entries(starterSlots)) {
+    const item = input[key];
+    if (item == null) continue;
+    const allowed = input.base === 'male'
+      ? slot === 'top' ? ['ocean-tshirt', 'striped-shirt'] : slot === 'bottom' ? ['sport-shorts'] : []
+      : input.base === 'female' ? slot === 'top' ? ['cat-sweater'] : slot === 'shoes' ? ['mary-jane-shoes'] : [] : [];
+    if (typeof item !== 'string' || !allowed.includes(item)) throw new HttpError(422, 'invalid-avatar');
+    avatar[key] = item;
+  }
   for (const slot of slots) {
     const item = input[slot];
     if (item == null) {
@@ -51,8 +63,6 @@ export function validatedAvatar(value: unknown): Record<string, string | null> {
   }
   return avatar;
 }
-
-const starterSlots = { starterTop: 'top', starterBottom: 'bottom', starterShoes: 'shoes' } as const;
 
 function avatarObject(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpError(422, 'invalid-avatar');

@@ -2,6 +2,7 @@
 
 One line per decision or failure, newest first.
 
+- 12 Dec: merged the RE Connect Figma lobby refresh into master alongside the current registration flow; typecheck and production build passed. Tester and Cloudflare Workers were skipped as requested.
 - 12 Dec: implemented registration redesign on codex/registration-redesign. Public Figma labels reviewed; guest export unavailable. Skipped Cloudflare Workers and deployment per user. Local checks recorded in the registration plan.
 - 12 Dec: added first-visit welcome dialog from the new Figma reference, expanded boy wardrobe to keep both unmarked shirt options, and removed the marked cat sweater from boy choices.
 - 12 Dec: drafted the registration redesign plan from the four supplied registration frames and the current Google OAuth and profile code.

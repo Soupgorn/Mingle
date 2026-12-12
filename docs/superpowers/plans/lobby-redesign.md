@@ -51,9 +51,9 @@
 
 **Interfaces:** Reuse the existing `TopBar` component and app-level layout. Keep its supported destinations (`/`, `/shop`, `/settings`, `/terms`).
 
-- [ ] Add the Figma color tokens and font families with fallbacks, replacing the purple/lavender base palette only where the shared app shell requires it.
-- [ ] Restyle the existing `TopBar` to the Figma cream/brown treatment without introducing links to unfinished routes.
-- [ ] Check the brand, nav, focus states, and device notice using a local preview; do not run the tester or automated tests.
+- [x] Add the Figma color tokens and font families with fallbacks, replacing the purple/lavender base palette only where the shared app shell requires it.
+- [x] Restyle the existing `TopBar` to the Figma cream/brown treatment without introducing links to unfinished routes.
+- [x] Check the brand, nav, focus states, and device notice using a local preview; do not run the tester or automated tests.
 
 ### Task 2: Align scene identifiers and content
 
@@ -67,11 +67,11 @@
 
 **Interfaces:** The lobby continues to send the selected scene ID in the existing `location` field for pair and group queues. Persisted room IDs remain valid and readable.
 
-- [ ] Define the selectable scene IDs as `cafe`, `garden`, `football`, and `sea`, with the names and short descriptions from the supplied context files.
-- [ ] Update client and server scene validation and icebreaker fallback decks to recognize all four selectable scenes.
-- [ ] Add a forward-only database migration allowing the new IDs in both pair-room and pair-queue constraints while retaining legacy IDs; do not rewrite or delete existing room/queue records.
-- [ ] Preserve display and return-to-lobby behavior for legacy `beach`, `library`, and `rooftop` records until they expire or finish.
-- [ ] Inspect the migration diff and scene lists for matching IDs; do not apply it to remote Supabase in this task.
+- [x] Define the selectable scene IDs as `cafe`, `garden`, `football`, and `sea`, with the names and short descriptions from the supplied context files.
+- [x] Update client and server scene validation and icebreaker fallback decks to recognize all four selectable scenes.
+- [x] Add a forward-only database migration allowing the new IDs in both pair-room and pair-queue constraints while retaining legacy IDs; do not rewrite or delete existing room/queue records.
+- [x] Preserve display and return-to-lobby behavior for legacy `beach`, `library`, and `rooftop` records until they expire or finish.
+- [x] Inspect the migration diff and scene lists for matching IDs; do not apply it to remote Supabase in this task.
 
 ### Task 3: Rebuild the lobby around the Figma layout
 
@@ -83,12 +83,12 @@
 
 **Interfaces:** Preserve the current lobby’s profile initialization, queue join/cancel/move, mode selection, group size selection, daily quest load/claim, notices, and error handling.
 
-- [ ] Arrange the desktop lobby as a full-height illustrated room on the left and a conversation setup card on the right, with the existing avatar/outfit and shop/wardrobe shortcuts.
-- [ ] Recreate the topic chips as accessible multi-select controls and the four scene tiles as a single-select control using scene data from Task 2.
-- [ ] Keep pair/group choice distinct; show group size options `3`, `4`, and `5` only when group mode is active.
-- [ ] Render the existing pair daily quest in the top scene strip with its actual progress and `300` coin reward; show the group quest in its existing group-chat surface.
-- [ ] Keep the PC lobby layout desktop-first and leave phone/tablet handling to the root-level device gate.
-- [ ] Export the actual static Figma scene/avatar assets locally; avoid temporary Figma URLs and use the design’s actual image layers rather than approximating them with emoji.
+- [x] Arrange the desktop lobby as a full-height illustrated room on the left and a conversation setup card on the right, with the existing avatar/outfit and shop/wardrobe shortcuts.
+- [x] Recreate the topic chips as accessible multi-select controls and the four scene tiles as a single-select control using scene data from Task 2.
+- [x] Keep pair/group choice distinct; show group size options `3`, `4`, and `5` only when group mode is active.
+- [x] Render the existing pair daily quest in the top scene strip with its actual progress and `300` coin reward; show the group quest in its existing group-chat surface.
+- [x] Keep the PC lobby layout desktop-first and leave phone/tablet handling to the root-level device gate.
+- [x] Use the locally supplied Mingle SVG avatar layers for the character preview, with the existing drawn character as fallback. Use the packaged lobby scene illustrations already in `public/assets/scenes/lobby/`.
 
 ### Task 4: Close the redesign handoff
 
@@ -96,9 +96,11 @@
 - Update: `docs/brand-guidelines.md` if final font/color choices differ from the Figma reference
 - Update: `docs/sprint-plan.md` to link this implementation plan once approved for execution
 
-- [ ] Compare the local PC lobby preview with Figma frame `152:44` at 1440×900 and verify the desktop-required notice on phone/tablet emulation; record intentional product differences.
-- [ ] Run `git diff --check` and inspect the final changed-file list; no test suite or tester agent is part of this plan under the current instruction.
-- [ ] Stop before deployment, remote migration application, or push unless separately requested.
+- [x] Compare the local PC lobby preview with Figma frame `152:44` at 1440×900 and verify the desktop-required notice on narrow viewport emulation; record intentional product differences.
+- [x] Run `git diff --check` and inspect the final changed-file list; typecheck and regular Next.js build pass, with no test suite or tester agent run as requested.
+- [x] Leave deployment and remote migration application untouched; the user separately requested this feature-branch push.
+
+Preview notes: the 1440×900 local view confirmed the full-width striped wall, wood floor, packaged furniture illustration, and approximately two-thirds scene / one-third conversation card. The browser session used for that view had an existing saved legacy avatar; the registration SVG layers are wired for new profiles and explicit registration avatars, but that path was not visually confirmed in the authenticated preview. The provided Figma nav includes unfinished destinations, so the existing shop/settings/terms links remain. Pair/group size rules and the 300-coin quest also retain the current product behavior.
 
 ## Not in scope
 

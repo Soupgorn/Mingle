@@ -5,15 +5,20 @@ export const registrationCharacters = {
   female: { label: 'ผู้หญิง', image: `${assetRoot}/girl.svg` },
 } as const
 
+export const defaultRegistrationAvatar = {
+  base: 'male',
+  starterTop: 'ocean-tshirt',
+  starterBottom: 'sport-shorts',
+} as const
+
 export type RegistrationBase = keyof typeof registrationCharacters
+const layerOrder = ['bottom', 'top', 'shoes'] as const
+export type RegistrationSlot = typeof layerOrder[number]
+export type RegistrationSelections = Partial<Record<RegistrationSlot, string | null>>
 
 export function isRegistrationBase(value: unknown): value is RegistrationBase {
   return value === 'male' || value === 'female'
 }
-
-const layerOrder = ['bottom', 'top', 'shoes'] as const
-export type RegistrationSlot = typeof layerOrder[number]
-export type RegistrationSelections = Partial<Record<RegistrationSlot, string | null>>
 
 type RegistrationItem = {
   id: string
@@ -44,13 +49,11 @@ export const registrationDefaults: Record<RegistrationBase, RegistrationSelectio
 
 export function registrationLayers(base: RegistrationBase, selections: RegistrationSelections = {}): string[] {
   const layers: string[] = [registrationCharacters[base].image]
-
   for (const slot of layerOrder) {
     const item = registrationItems.find(option =>
       option.base === base && option.slot === slot && option.id === selections[slot],
     )
     if (item) layers.push(item.image)
   }
-
   return layers
 }

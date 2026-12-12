@@ -1,9 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Character, TopBar } from './visuals'
+import { defaultRegistrationAvatar } from '../../lib/client/registration-assets'
 import { interests, legacyScenes, readOutfit, sceneDetails, scenes, type Avatar, type Profile } from '../../lib/client/model'
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
 
@@ -13,9 +14,12 @@ type DailyQuest = { own: boolean; peer: boolean; complete: boolean; claimed: boo
 
 export function Lobby() {
   const router = useRouter()
+  const activeUserId = useRef<string | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [outfit, setOutfit] = useState<Avatar | null>(null)
-  const [loading, setLoading] = useState(hasBackend)
+  const [authReady, setAuthReady] = useState(!hasBackend)
+  const [sessionReady, setSessionReady] = useState(!hasBackend)
+  const [profileError, setProfileError] = useState(false)
   const [checked, setChecked] = useState(false)
   const [location, setLocation] = useState<string>('cafe')
   const [topics, setTopics] = useState<string[]>([])
@@ -32,11 +36,19 @@ export function Lobby() {
   const [dailyQuest, setDailyQuest] = useState<DailyQuest | null>(null)
   const [claimingQuest, setClaimingQuest] = useState(false)
   const [balance, setBalance] = useState<number | null>(null)
+  const [balanceLoading, setBalanceLoading] = useState(hasBackend)
+  const [balanceError, setBalanceError] = useState(false)
+  const [questLoading, setQuestLoading] = useState(hasBackend)
+  const [questError, setQuestError] = useState(false)
 
   useEffect(() => {
     let alive = true
     const savedOutfit = readOutfit()
-    setOutfit(savedOutfit)
+    let profileAvatar = savedOutfit
+    try {
+      if (!localStorage.getItem('mingle-outfit')) profileAvatar = defaultRegistrationAvatar
+    } catch { profileAvatar = defaultRegistrationAvatar }
+    if (!hasBackend) setOutfit(profileAvatar)
     try {
       const saved = JSON.parse(sessionStorage.getItem('mingle-choices') ?? 'null')
       if (saved && [...scenes, ...legacyScenes].some(scene => scene.id === saved.location) && Array.isArray(saved.topics)) {
@@ -49,18 +61,36 @@ export function Lobby() {
 
     async function initialize() {
       const { data } = await client.auth.getUser()
+      if (alive) setAuthReady(true)
       if (!data.user) {
         router.replace('/')
         return
       }
-      const { profile } = await api<{ profile: Profile }>('profile/init', { avatar: savedOutfit })
-      await api('session', { tabId: tabId() })
-      void api<{ balance: number }>('shop').then(wallet => { if (alive) setBalance(wallet.balance) }).catch(() => {})
-      if (alive) {
-        setProfile(profile)
-        localStorage.removeItem('mingle-outfit')
-      }
-      if (alive && profile.age_confirmed_at && new URLSearchParams(window.location.search).has('again')) {
+      const profileRequest = api<{ profile: Profile }>('profile/init', { avatar: profileAvatar })
+        .then(({ profile }) => {
+          if (alive) {
+            activeUserId.current = profile.id
+            setBalance(null)
+            setDailyQuest(null)
+            setProfile(profile)
+            setProfileError(false)
+            try { localStorage.removeItem('mingle-outfit') } catch {}
+          }
+          return profile
+        })
+        .catch(problem => {
+          if (alive) { setProfileError(true); setError(errorMessage(problem)) }
+          return null
+        })
+      const sessionRequest = api('session', { tabId: tabId() })
+        .then(() => { if (alive) setSessionReady(true) })
+        .catch(problem => {
+          if (alive) { setSessionReady(false); setError(errorMessage(problem)) }
+        })
+      const profile = await profileRequest
+      await sessionRequest
+      if (profile?.age_confirmed_at) void loadBalance(profile.id)
+      if (alive && profile?.age_confirmed_at && new URLSearchParams(window.location.search).has('again')) {
         const choices = JSON.parse(sessionStorage.getItem('mingle-choices') ?? 'null')
         if (choices && [...scenes, ...legacyScenes].some(scene => scene.id === choices.location) && choices.topics?.length) {
           const result = await api<QueueResult>('queue/join', { location: choices.location, interests: choices.topics })
@@ -72,16 +102,52 @@ export function Lobby() {
       }
     }
     void initialize().catch(problem => { if (alive) setError(errorMessage(problem)) })
-      .finally(() => { if (alive) setLoading(false) })
+      .finally(() => { if (alive) setAuthReady(true) })
     return () => { alive = false }
   }, [router])
 
+  async function loadBalance(userId = activeUserId.current) {
+    if (!hasBackend) return
+    setBalanceLoading(true)
+    setBalanceError(false)
+    try {
+      const wallet = await api<{ balance: number }>('shop')
+      if (userId !== activeUserId.current) return
+      setBalance(wallet.balance)
+      setBalanceError(false)
+    } catch {
+      if (userId !== activeUserId.current) return
+      setBalanceError(true)
+    } finally {
+      if (userId === activeUserId.current) setBalanceLoading(false)
+    }
+  }
+
+  async function loadQuest(userId: string) {
+    setQuestLoading(true)
+    setQuestError(false)
+    try {
+      const quest = await api<DailyQuest>('quest/daily')
+      if (userId !== activeUserId.current) return
+      setDailyQuest(quest)
+      setQuestError(false)
+      try { sessionStorage.setItem(`mingle-lobby-quest:${userId}`, JSON.stringify(quest)) } catch {}
+    } catch {
+      if (userId !== activeUserId.current) return
+      setQuestError(true)
+    } finally {
+      if (userId === activeUserId.current) setQuestLoading(false)
+    }
+  }
+
   useEffect(() => {
     if (!profile?.age_confirmed_at) return
-    let active = true
-    void api<DailyQuest>('quest/daily').then(quest => { if (active) setDailyQuest(quest) })
-      .catch(problem => { if (active) setError(errorMessage(problem)) })
-    return () => { active = false }
+    const cacheKey = `mingle-lobby-quest:${profile.id}`
+    try {
+      const cached = sessionStorage.getItem(cacheKey)
+      if (cached) setDailyQuest(JSON.parse(cached) as DailyQuest)
+    } catch {}
+    void loadQuest(profile.id)
   }, [profile])
 
   useEffect(() => {
@@ -236,13 +302,7 @@ export function Lobby() {
   const alternate = [...scenes].filter(scene => scene.id !== location && (counts[scene.id] ?? 0) > 0)
     .sort((a, b) => counts[b.id] - counts[a.id])[0]
 
-  if (loading || (hasBackend && !profile)) return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} /><main className="shell paper standalone">
-    <h1>{loading ? 'กำลังเปิดห้องรับรอง…' : 'เปิดห้องรับรองไม่ได้'}</h1>
-    {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    {!loading && <Link href="/">กลับหน้าหลัก</Link>}
-  </main></div>
-
-  if (profile && !profile.age_confirmed_at) return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} /><main className="shell paper standalone">
+  if (profile && !profile.age_confirmed_at) return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} balanceLoading={balanceLoading} balanceError={balanceError} onRetryBalance={() => loadBalance(profile.id)} /><main className="shell paper standalone">
     <h1>ยืนยันอายุก่อนเริ่มแชต</h1>
     <p>ระบบใช้ AI ช่วยคิดการ์ดคำถาม คุณปิด AI ได้ในหน้าตั้งค่า อ่านเพิ่มเติมใน <Link href="/terms">ข้อกำหนดและความเป็นส่วนตัว</Link></p>
     <form onSubmit={event => { event.preventDefault(); if (checked) void confirmAge() }}>
@@ -252,23 +312,30 @@ export function Lobby() {
     {error && <p role="alert" className="error">{error}</p>}
   </main></div>
 
-  return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} /><main className="lobby-layout">
+  return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} balanceLoading={balanceLoading} balanceError={balanceError} onRetryBalance={() => profile && loadBalance(profile.id)} /><main className="lobby-layout">
     <section className={'lobby-room scene-' + location} aria-label={`ห้อง${currentScene.name}`}>
       <div className="lobby-room-art" aria-hidden="true" />
       <div className="lobby-room-character"><Character name={profile?.alias ?? 'ตัวละครของคุณ'} avatar={profile?.avatar ?? outfit} /></div>
       <div className="lobby-shortcuts" aria-label="ทางลัด"><Link href="/settings" className="shortcut wardrobe-shortcut">แต่งตัว</Link><Link href="/shop" className="shortcut shop-shortcut">ร้านค้า</Link></div>
-      {dailyQuest && <aside className="daily-quest lobby-quest" aria-labelledby="daily-quest-title">
+      {profile?.age_confirmed_at && (dailyQuest || questLoading || questError) && <aside className="daily-quest lobby-quest" aria-labelledby="daily-quest-title">
+        {dailyQuest ? <>
         <div className="daily-quest-heading"><div><p className="daily-quest-label">เควสประจำวัน</p><h2 id="daily-quest-title">คุยกันครบทั้งคู่</h2></div><strong><span className="quest-coin" aria-hidden="true" /> +{dailyQuest.reward} เหรียญ</strong></div>
         <progress value={Number(dailyQuest.own) + Number(dailyQuest.peer)} max={2} aria-label={`ส่งข้อความแล้ว ${Number(dailyQuest.own) + Number(dailyQuest.peer)} จาก 2 คน`} />
         <p>{dailyQuest.own ? 'คุณส่งข้อความแล้ว' : 'รอคุณส่งข้อความ'} · {dailyQuest.peer ? 'คู่สนทนาส่งข้อความแล้ว' : 'รอคู่สนทนาส่งข้อความ'}</p>
         {dailyQuest.claimed ? <p className="quest-complete" role="status">รับรางวัลวันนี้แล้ว · <Link href="/shop">ไปร้านค้า</Link></p>
           : dailyQuest.complete ? <button className="primary" disabled={claimingQuest} onClick={() => void claimDailyQuest()}>{claimingQuest ? 'กำลังรับเหรียญ…' : 'รับ 300 เหรียญ'}</button>
             : <p className="quest-hint">ส่งข้อความปกติคนละหนึ่งครั้งหลังจับคู่ เพื่อรับรางวัล</p>}
+        </> : <div className="lobby-quest-skeleton" aria-label={questError ? 'โหลดเควสไม่สำเร็จ' : 'กำลังโหลดเควส'}>
+          <span /><span /><span />{questError && <button type="button" onClick={() => profile && void loadQuest(profile.id)}>ลองโหลดเควสอีกครั้ง</button>}
+        </div>}
       </aside>}
     </section>
     <section className="paper lobby-panel">
       <h1>เริ่มสนทนา</h1>
       {!hasBackend && <p className="preview-note">โหมดตัวอย่าง · แสดงฉากและการ์ดโดยใช้ข้อมูลจำลอง</p>}
+      {hasBackend && (profileError || (authReady && !sessionReady && profile) || (authReady && !profile && error)) && <p className="error" role="alert">
+        {error || 'เตรียมข้อมูลห้องรับรองไม่สำเร็จ'} <button type="button" onClick={() => window.location.reload()}>ลองอีกครั้ง</button>
+      </p>}
       <form onSubmit={event => { event.preventDefault(); void join() }}>
         <fieldset disabled={Boolean(joined) || groupWaiting || busy}>
           <legend>รูปแบบสนทนา</legend>
@@ -297,7 +364,7 @@ export function Lobby() {
             <span className={'scene-choice scene-choice-' + scene.id}><span className="scene-icon" aria-hidden="true" /><strong>{scene.name}</strong><small>{scene.note}</small></span>
           </label>)}</div>
         </fieldset>
-        {!joined && !groupWaiting && <button className="primary full" disabled={!topics.length || busy}>{!hasBackend ? 'เปิดห้องตัวอย่าง' : mode === 'pair' ? 'หาห้องคู่' : `หากลุ่ม ${groupSize} คน`}</button>}
+        {!joined && !groupWaiting && <button className="primary full" disabled={!topics.length || busy || (hasBackend && (!authReady || !sessionReady || !profile?.age_confirmed_at || profileError))}>{!hasBackend ? 'เปิดห้องตัวอย่าง' : mode === 'pair' ? 'หาห้องคู่' : `หากลุ่ม ${groupSize} คน`}</button>}
       </form>
       {groupWaiting && <div className="queue-state">
         <p role="status">กำลังหาห้องกลุ่มในฉากเดียวกัน</p>

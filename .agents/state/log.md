@@ -2,9 +2,6 @@
 
 One line per decision or failure, newest first.
 
-- 12 Dec: started the icebreaker context and on-demand loading work from the supplied chat reference. Scope follows Design v0.4's last-20-message AI context and preserves the 2 AI + 2 preset card balance.
-- 12 Dec: merged the on-demand Icebreaker UI after reviewer PASS and the hidden-panel fix. Integrated typecheck passed. Only typecheck and diff checks were run; automated tests remain paused by project policy.
-
 - 12 Dec: implemented the pair-chat Figma flow (matching, 5-second found state, first-chat safety acknowledgment, presence/typing, grouped messages, question categories and card posting). Downloaded local Figma scene assets. Typecheck and diff check passed. Screenshot comparison was blocked by the in-app viewport below 1280px and the desktop browser losing focus; authenticated matching could not run because localhost had no active profile. Safety migration is present but not applied to a database. Tester remained paused.
 - 12 Dec: compared My Space frames 25–28 to localhost at 1440 × 900. Mocked browser checks covered profile saves, wardrobe layers, and applying an owned home scene to Lobby.
 - 12 Dec: compared Lobby frame 152:44 to localhost at 1440 × 900. Checked profile avatar layers, daily quest redemption and wallet refresh, and pair/group queue and cancel using mocked API responses.

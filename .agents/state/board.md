@@ -19,12 +19,6 @@ Current plan: [two concurrent sprints](../../docs/sprint-plan.md)
 | [Registration redesign](../../docs/superpowers/plans/2026-12-12-registration-redesign.md) | Artwork, registration screens, OAuth profile setup, handoff | DONE locally; OAuth provider/DB integration not exercised | codex/registration-redesign |
 | Chat room Figma redesign (frames 165:54, 165:403, 327:234, 156:50, 158:53) | Matching and found states, first-chat safety, pair chat and question-card view | DONE locally; typecheck passed; visual comparison and DB migration application pending | master (local workspace) |
 
-| Icebreaker AI context | Up to 20 recent text messages for direct/group rooms | DONE locally; reviewer PASS; merged to master | codex/icebreaker-ai-context |
-| [Icebreaker on-demand UI](../../docs/superpowers/plans/2026-12-12-icebreaker-context-and-loading.md) | Click-to-load deck; per-card skeletons | DONE locally; reviewer PASS; merged to master | codex/icebreaker-on-demand |
-| Icebreaker relevance polish | Context-first prompts, two AI-slot skeletons, safe failure diagnostics | DONE locally; reviewer PASS; merged to master | codex/icebreaker-context-relevance, codex/icebreaker-partial-skeletons |
-| [AI Icebreaker endpoint core](../../docs/superpowers/plans/2026-12-12-ai-icebreaker-endpoint.md) | Prompt, validation, retry, interest fallback | DONE locally; reviewer PASS; merged to master | codex/icebreaker-endpoint-core |
-| AI Icebreaker context integration | Anonymized recent messages, actual sender mapping, filtering and truncation | IN PROGRESS | codex/icebreaker-endpoint-role |
-
 T1–T10 below are from [spec v0.1](../../docs/spec.md) and do not apply to v0.4.
 
 | ID | Task | Role | Status | Depends | Branch |

@@ -178,7 +178,7 @@ export function GroupChat({ roomId }: { roomId: string }) {
           ? <button disabled={busy} onClick={() => void act('leave')}>ออกจากห้อง</button>
           : <Link href="/lobby">กลับล็อบบี้</Link>}
       </header>
-      <p className="visually-hidden" role="status" aria-live="polite">{refreshingCards ? 'กำลังเตรียมการ์ดคำถาม 4 ใบ…' : ''}</p>
+      <p className="visually-hidden" role="status" aria-live="polite">{refreshingCards ? 'กำลังเตรียมการ์ดคำถาม AI 2 ใบ…' : ''}</p>
       {!room && !connectionError && <p role="status">กำลังเปิดห้อง…</p>}
       {quest && <article className="group-quest" aria-labelledby="group-quest-title">
         <header><div><p className="daily-quest-label">ภารกิจประจำวันของกลุ่ม</p><h2 id="group-quest-title">ทักทายกลุ่ม รับ {quest.reward} เหรียญ</h2></div><strong>{quest.completedMembers}/{quest.totalMembers} คน</strong></header>
@@ -203,8 +203,10 @@ export function GroupChat({ roomId }: { roomId: string }) {
         <header><div><p className="icebreaker-eyebrow">mingle ถามว่า</p><h2 id="icebreaker-title">การ์ดคำถาม</h2></div><button type="button" onClick={() => setCardsOpen(false)} aria-label="ปิดการ์ดคำถาม">×</button></header>
         <div className="icebreaker-deck-actions"><p className="hint">เลือกคำถามที่อยากชวนคุย</p><button type="button" disabled={refreshingCards || busy} onClick={() => void refreshCards()}>{refreshingCards ? 'กำลังสุ่ม…' : 'สุ่มการ์ดใหม่'}</button></div>
         {cardsError && <p className="error" role="alert">{cardsError} <button type="button" onClick={() => void refreshCards()}>ลองอีกครั้ง</button></p>}
-        <ul className="icebreaker-cards" aria-busy={refreshingCards} {...(refreshingCards ? { inert: true, 'aria-hidden': true } : {})}>
-          {refreshingCards ? Array.from({ length: 4 }, (_, index) => <li key={'pending-' + index} className="icebreaker-card-skeleton" aria-hidden="true" inert><article><span aria-hidden="true">♟</span><p>กำลังเตรียมคำถาม</p></article></li>) : cards.map(card => <li key={card.id} className="icebreaker-card"><article><span aria-hidden="true">♟</span><p>{card.text}</p><button type="button" disabled={busy} onClick={() => void sendCard(card)}>ส่งคำถามนี้ในแชต</button></article></li>)}
+        <ul className="icebreaker-cards" aria-busy={refreshingCards}>
+          {refreshingCards && cards.filter(card => card.source === 'mock').slice(0, 2).map(card => <li key={card.id} className="icebreaker-card"><article><span aria-hidden="true">♟</span><p>{card.text}</p><button type="button" disabled={busy} onClick={() => void sendCard(card)}>ส่งคำถามนี้ในแชต</button></article></li>)}
+          {refreshingCards && Array.from({ length: 2 }, (_, index) => <li key={'pending-' + index} className="icebreaker-card-skeleton" aria-hidden="true" inert><article><span aria-hidden="true">♟</span><p>กำลังเตรียมคำถาม</p></article></li>)}
+          {!refreshingCards && cards.map(card => <li key={card.id} className="icebreaker-card"><article><span aria-hidden="true">♟</span><p>{card.text}</p><button type="button" disabled={busy} onClick={() => void sendCard(card)}>ส่งคำถามนี้ในแชต</button></article></li>)}
         </ul>
         <p className="icebreaker-note">การ์ดคำถามจะไม่ถูกนับเป็นความคืบหน้าภารกิจ</p>
       </section>}

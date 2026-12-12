@@ -1,7 +1,8 @@
-import { HttpError } from '@/lib/server/auth';
+import { checkDatabase, HttpError } from '@/lib/server/auth';
 import { card, mockDeck } from '@/lib/server/icebreaker/deck';
 import type { Card } from '@/lib/server/icebreaker/deck';
 import { generateTopics } from '@/lib/server/icebreaker/openrouter';
+import { prepareContextMessages } from '@/lib/server/icebreaker/context';
 import { route, requireString, requireUuid, rpc } from '@/lib/server/request';
 
 async function openGroupDeck(
@@ -36,13 +37,39 @@ async function openGroupDeck(
     : [];
   let cards: Card[] | null = null;
   const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) console.warn('[icebreaker-ai] missing-api-key');
   if (apiKey) {
-    const topics = await generateTopics(apiKey, { scene: location, messages: [], interests: [] }, history);
-    if (topics) {
+    const { data: members, error: memberError } = await db.from('group_members').select('id,user_id,alias')
+      .eq('room_id', roomId).order('id', { ascending: true });
+    checkDatabase(memberError);
+    const memberById = new Map((members ?? []).map(member => [member.id, member]));
+    const { data: recentMessages, error: messageError } = await db.from('group_messages').select('member_id,text,kind')
+      .eq('room_id', roomId).eq('kind', 'text').order('id', { ascending: false }).limit(20);
+    if (messageError) console.warn('[icebreaker-ai] context-message-query-failed');
+    const messages = !messageError && Array.isArray(recentMessages)
+      ? prepareContextMessages(recentMessages.slice().reverse(), row => {
+        const member = memberById.get(row.member_id ?? '');
+        if (!member) return undefined;
+        if (member.user_id === userId) return 'You';
+        const index = members?.filter(item => item.user_id !== userId).findIndex(item => item.id === member.id) ?? -1;
+        return index >= 0 ? String.fromCharCode(65 + index) : undefined;
+      }, (members ?? []).map(member => member.alias))
+      : [];
+    const generated = await generateTopics(apiKey, {
+      scene: location,
+      messages,
+      interests: [],
+    }, history, (members ?? []).map(member => member.alias));
+    const topics = generated.topics;
+    if (generated.source === 'model') {
       const aiCards = topics.map(topic => card(topic.text, 'ai'));
       const aiTexts = new Set(aiCards.map(item => item.text));
       const mockCards = mockDeck(location, [...history, ...aiTexts], Math.max(0, 4 - aiCards.length));
       cards = [...aiCards, ...mockCards];
+    } else {
+      const fallback = topics.map(topic => card(topic.text, 'mock'));
+      const remaining = mockDeck(location, [...history, ...fallback.map(item => item.text)], 4 - fallback.length);
+      cards = [...fallback, ...remaining];
     }
   }
   cards ??= mockDeck(location, history, 4);

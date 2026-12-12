@@ -1,6 +1,6 @@
 # Runtime environment for the deployed app (Cloud Run). Safe to commit: secret values are encrypted.
 #
-#   Add/update a secret:   fnox set MY_KEY            (paste value, Enter)  -> commit -> push to main
+#   Add/update a secret:   fnox set MY_KEY            (paste value, Enter)  -> commit -> push to master
 #   Plain (non-secret):    fnox set MY_KEY value --provider plain   (or edit this file directly)
 #   Remove:                fnox remove MY_KEY
 #
@@ -18,3 +18,5 @@ recipients = [
 type = "plain"
 
 [secrets]
+OPENROUTER_MODEL= { provider = "plain", value = "nvidia/nemotron-3.5-lightning:free" }
+CLOUDRUN_PUBLIC_URL= { provider = "plain", value = "https://hel-mugcpa7lva-eu.a.run.app" }

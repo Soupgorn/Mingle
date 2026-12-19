@@ -49,7 +49,7 @@ export default function Scenes({ avatar, alias, profileId }: { avatar: Avatar; a
 
   return <>
     <div className={'space-visual space-visual-scenes space-visual-' + preview} aria-label={selected.name}>
-      <span className="space-scene-preview">พรีวิว · {selected.name}</span>
+      <span className="space-scene-preview">พรีวิว : {selected.name}</span>
       <div className="space-avatar space-avatar-scenes"><Character lobby avatar={avatar} name={alias} /></div>
     </div>
     <section className="space-detail space-collection">

@@ -9,7 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:server && npm run test:data",
-    "test:server": "node --test tests/server/*.test.mjs",
+    "test:server": "node --import tsx --test tests/server/*.test.mjs",
     "test:data": "node supabase/tests/data.mjs",
     "build:worker": "opennextjs-cloudflare build",
     "preview": "npm run build:worker && opennextjs-cloudflare preview"

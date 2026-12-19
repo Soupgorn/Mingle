@@ -39,6 +39,7 @@
 .space-avatar-wardrobe { --space-label-top: -51px; }
 .space-avatar-scenes { --space-label-top: -28px; }
 .space-avatar .buddy-hat { font-size: 2rem; top: 24px; }
+.space-avatar .buddy-hat-art { top: 1.5%; }
 
 .space-own-name, .space-scene-preview {
   display: inline-block;

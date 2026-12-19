@@ -175,6 +175,7 @@
 .space-portrait .character > strong { display: none; }
 .space-portrait .buddy { position: absolute; left: 50%; top: -3px; width: 460px; height: 460px; transform: translateX(-50%); }
 .space-portrait .buddy-hat { top: -4px; font-size: 30px; }
+.space-portrait .buddy-hat-art { top: 1.5%; width: 24%; left: 36.7%; }
 
 .space-profile-form { margin-top: 158px; }
 .space-profile-form > label, .space-profile-form legend { display: block; margin-bottom: 7px; font: 600 18px/26px "Chakra Petch", sans-serif; }

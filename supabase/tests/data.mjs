@@ -23,6 +23,8 @@ try {
     alter table realtime.messages enable row level security;
     grant usage on schema realtime to authenticated;
     grant select, insert on realtime.messages to authenticated;
+    create schema cron;
+    create function cron.schedule(text, text, text) returns bigint language sql as $$ select 1::bigint $$;
   `);
   const migrationDir = new URL('../migrations/', import.meta.url);
   // The embedded PostgreSQL build has no pg_cron worker. Call both jobs directly below.
@@ -151,6 +153,13 @@ try {
   assert.equal((await one('select icebreaker from rooms where id=$1',[cardsRoom.roomId])).icebreaker,null);
   await assert.rejects(pick('one','Favourite book?'),/invalid-card/);
   console.log('PASS shared icebreaker, AI cooldown, and single atomic card use');
+  await db.exec('reset role');
+  assert.deepEqual((await db.query("select id, price_coins from items where id in ('hat-beanie','scene-cafe') order by id")).rows, [{id:'hat-beanie',price_coins:150},{id:'scene-cafe',price_coins:300}]);
+  await db.query('insert into wallets(user_id,balance) values ($1,200) on conflict (user_id) do update set balance=200',[a]);
+  assert.equal((await rpc('select buy_item($1,$2) result',[a,'hat-beanie'])).balance,50);
+  await assert.rejects(rpc('select buy_item($1,$2) result',[a,'scene-cafe']),/insufficient-coins/);
+  await assert.rejects(rpc('select buy_item($1,$2) result',[a,'hat-beanie']),/already-owned/);
+  console.log('PASS shop catalog and purchases');
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

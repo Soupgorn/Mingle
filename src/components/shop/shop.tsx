@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, TopBar } from '../entry/visuals'
+import { PurchaseModal } from './purchase-modal'
 import { api, browserClient, errorMessage, hasBackend } from '../../lib/client/supabase'
 import type { Avatar, Profile } from '../../lib/client/model'
 import { type HomeScene, type ShopCard, type ShopItem, type ShopTab, sceneKey, shopCards, shopTabs } from '../../lib/shop-catalog'
@@ -39,6 +40,8 @@ export function Shop() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState<ShopCard | null>(null)
+  const [purchaseError, setPurchaseError] = useState('')
+  const buyingRef = useRef(false)
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -81,29 +84,73 @@ export function Shop() {
     setNotice('')
   }
 
+  async function equipHat(itemId: string | null) {
+    const result = await api<{ avatar: Avatar }>('shop/equip', { slot: 'hat', itemId })
+    setProfile(current => current ? { ...current, avatar: result.avatar } : current)
+    setData(current => current ? {
+      ...current,
+      items: current.items.map(item => item.slot === 'hat' ? { ...item, equipped: item.id === itemId } : item),
+    } : current)
+  }
+
   async function wear(itemId: string | null) {
     setBusy(true); setError(''); setNotice('')
     try {
-      const result = await api<{ avatar: Avatar }>('shop/equip', { slot: 'hat', itemId })
-      setProfile(current => current ? { ...current, avatar: result.avatar } : current)
-      setData(current => current ? {
-        ...current,
-        items: current.items.map(item => item.slot === 'hat' ? { ...item, equipped: item.id === itemId } : item),
-      } : current)
+      await equipHat(itemId)
       setNotice(itemId ? 'ใส่แล้ว' : 'ถอดออกแล้ว')
     } catch (problem) { setError(errorMessage(problem)) }
     finally { setBusy(false) }
   }
 
-  function applyScene(card: ShopCard) {
+  function applyScene(card: ShopCard, message = 'ใช้ฉากนี้แล้ว'): boolean {
     const scene = sceneKey(card.id)
-    if (!scene || !profile) return
+    if (!scene || !profile) return false
     try {
       localStorage.setItem('mingle-home-scene:' + profile.id, scene)
       setApplied(scene)
-      setNotice('ใช้ฉากนี้แล้ว')
+      setNotice(message)
+      return true
     } catch {
       setError('บันทึกฉากหน้าบ้านบนเบราว์เซอร์นี้ไม่สำเร็จ')
+      return false
+    }
+  }
+
+  function openConfirm(card: ShopCard) {
+    setPurchaseError('')
+    setConfirm(card)
+  }
+
+  async function purchase(card: ShopCard) {
+    if (buyingRef.current) return
+    buyingRef.current = true
+    setBusy(true); setPurchaseError(''); setError(''); setNotice('')
+    let bought = false
+    try {
+      const result = await api<{ purchase: { balance: number; itemId: string } }>('shop/buy', { itemId: card.id })
+      bought = true
+      setData(current => current ? {
+        ...current,
+        balance: result.purchase.balance,
+        items: current.items.map(item => item.id === card.id ? { ...item, owned: true } : item),
+      } : current)
+      if (card.tab === 'scene') {
+        applyScene(card, `ได้${card.name}แล้ว ใช้เป็นฉากหน้าบ้านแล้ว`)
+      } else {
+        await equipHat(card.id)
+        setNotice(`ได้${card.name}แล้ว ใส่ให้เลยนะ`)
+      }
+      setConfirm(null)
+    } catch (problem) {
+      if (bought) {
+        setConfirm(null)
+        setError(errorMessage(problem))
+      } else {
+        setPurchaseError(errorMessage(problem))
+      }
+    } finally {
+      buyingRef.current = false
+      setBusy(false)
     }
   }
 
@@ -112,14 +159,14 @@ export function Shop() {
     if (tab === 'scene') {
       if (!selected.owned) {
         if (selected.price === null) return { label: 'เลือกของที่อยากลอง', disabled: true }
-        return { label: `ซื้อฉากนี้ · ${selected.price.toLocaleString('th-TH')} เหรียญ`, disabled: busy, onClick: () => setConfirm(selected) }
+        return { label: `ซื้อฉากนี้ · ${selected.price.toLocaleString('th-TH')} เหรียญ`, disabled: busy, onClick: () => openConfirm(selected) }
       }
       if (selected.equipped) return { label: 'ใช้อยู่', disabled: true }
       return { label: 'ใช้ฉากนี้', disabled: busy, onClick: () => applyScene(selected) }
     }
     if (!selected.owned) {
       if (selected.price === null) return { label: 'เลือกของที่อยากลอง', disabled: true }
-      return { label: `ซื้อ ${selected.price.toLocaleString('th-TH')} เหรียญ`, disabled: busy, onClick: () => setConfirm(selected) }
+      return { label: `ซื้อ ${selected.price.toLocaleString('th-TH')} เหรียญ`, disabled: busy, onClick: () => openConfirm(selected) }
     }
     if (selected.equipped) return { label: 'ใส่อยู่', disabled: true }
     return { label: 'ใส่เลย', disabled: busy, onClick: () => void wear(selected.id) }
@@ -170,7 +217,7 @@ export function Shop() {
       </div>
     </>}
 
-    <section className="shop-panel" aria-label="ร้านค้า" data-confirm-id={confirm?.id}>
+    <section className="shop-panel" aria-label="ร้านค้า">
       <header className="shop-panel-head">
         <div>
           <h1 className="shop-panel-title">ร้านค้า</h1>
@@ -223,5 +270,8 @@ export function Shop() {
         <button type="button" className="shop-btn shop-btn-primary" disabled={primary.disabled} onClick={primary.onClick}>{primary.label}</button>
       </div>
     </section>
+
+    {confirm && <PurchaseModal card={confirm} balance={data?.balance ?? 0} busy={busy} error={purchaseError}
+      onCancel={() => setConfirm(null)} onConfirm={() => void purchase(confirm)} />}
   </main>
 }

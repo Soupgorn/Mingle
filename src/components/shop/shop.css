@@ -241,3 +241,100 @@
 .shop-btn:disabled { opacity: .5; cursor: default; }
 .shop-btn-secondary { background: var(--shop-soft); color: var(--shop-brown); }
 .shop-btn-primary { flex: 1; background: var(--shop-brown); color: var(--shop-cream); }
+
+/* Purchase confirm modal (frame 22). Selectors are prefixed with .purchase-layer so they outrank `.shop-screen button { font: inherit }`. */
+.purchase-layer { position: absolute; inset: 0; z-index: 20; }
+.purchase-layer .purchase-dim { position: absolute; inset: 0; background: rgba(75, 52, 39, 0.5); }
+.purchase-layer .purchase-dialog {
+  position: absolute;
+  left: 470px;
+  top: 187px;
+  box-sizing: border-box;
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 32px;
+  border: 2px solid var(--shop-brown);
+  border-radius: 24px;
+  background: var(--shop-soft);
+  box-shadow: 0 8px 24px #4a332640;
+  color: var(--shop-brown);
+}
+.purchase-layer .purchase-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.purchase-layer .purchase-title { margin: 0; font: 700 28px/36px "Chakra Petch", sans-serif; color: var(--shop-brown); }
+.purchase-layer .purchase-sub { margin: 0; font: 400 14px/22px Mali, sans-serif; color: var(--shop-muted); }
+.purchase-layer .purchase-close {
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 1.5px solid var(--shop-border);
+  border-radius: 999px;
+  background: var(--shop-soft);
+  color: var(--shop-brown);
+  font: 600 14px/20px Mali, sans-serif;
+  cursor: pointer;
+}
+.purchase-layer .purchase-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1.5px solid var(--shop-brown);
+  border-radius: 20px;
+  background: var(--shop-lyel);
+}
+.purchase-layer .purchase-item-art {
+  position: relative;
+  flex: none;
+  width: 120px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--shop-soft);
+}
+.purchase-layer .purchase-item-art img { position: absolute; left: 0; top: 6px; display: block; width: 120px; height: 84px; object-fit: contain; }
+.purchase-layer .purchase-item-text { display: flex; flex-direction: column; min-width: 0; }
+.purchase-layer .purchase-item-name { margin: 0; font: 600 24px/32px "Chakra Petch", sans-serif; color: var(--shop-brown); }
+.purchase-layer .purchase-item-desc { margin: 0; font: 400 14px/22px Mali, sans-serif; color: var(--shop-muted); }
+.purchase-layer .purchase-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border: 1.5px solid var(--shop-border);
+  border-radius: 16px;
+  background: var(--shop-cream);
+}
+.purchase-layer .purchase-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 400 15px/22px Mali, sans-serif; color: var(--shop-brown); }
+.purchase-layer .purchase-row-label { font-weight: 500; }
+.purchase-layer .purchase-row-total .purchase-row-label { font-weight: 600; }
+.purchase-layer .purchase-row-total .purchase-row-value { font-weight: 700; }
+.purchase-layer .purchase-row-short { color: var(--shop-red); }
+.purchase-layer .purchase-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--shop-cream);
+  color: var(--shop-red);
+  font: 600 14px/20px Mali, sans-serif;
+}
+.purchase-layer .purchase-actions { display: flex; gap: 12px; }
+.purchase-layer .purchase-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px 24px;
+  border: 1.5px solid var(--shop-brown);
+  border-radius: 16px;
+  font: 600 16px/24px Mali, sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.purchase-layer .purchase-btn-secondary { background: var(--shop-soft); color: var(--shop-brown); }
+.purchase-layer .purchase-btn-primary { flex: 1; background: var(--shop-brown); color: var(--shop-cream); }
+.purchase-layer .purchase-btn:disabled,
+.purchase-layer .purchase-btn[aria-disabled="true"] { opacity: .5; cursor: default; pointer-events: none; }

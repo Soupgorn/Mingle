@@ -126,7 +126,7 @@ button:disabled { opacity: .48; cursor: default; }
 .character { display: grid; justify-items: center; gap: 6px; min-width: 0; }
 .character > strong { background: #fffaf0; border-radius: 24px; padding: 5px 14px; max-width: 100%; overflow-wrap: anywhere; text-align: center; z-index: 1; }
 .buddy { position: relative; width: 152px; height: 238px; }
-.buddy-registration > img {
+.buddy-registration > img:not(.buddy-hat-art) {
   position: absolute;
   inset-block: 0;
   left: 50%;

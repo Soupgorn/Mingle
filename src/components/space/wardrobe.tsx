@@ -55,10 +55,11 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
     let active = true
     void api<{ items?: { id: string; slot: string; name: string; owned: boolean }[] }>('shop')
       .then(({ items }) => {
+        // Only catalog hats: they carry the display name and art. Legacy starter rows from the database are skipped.
         if (active) setShopHats((items ?? []).filter(item => item.slot === 'hat' && item.owned)
-          .map(item => {
-            const entry = shopCatalog.find(catalogItem => catalogItem.id === item.id)
-            return { id: item.id, label: entry?.name ?? item.name, thumbnail: entry?.art }
+          .flatMap(item => {
+            const entry = shopCatalog.find(catalogItem => catalogItem.id === item.id && catalogItem.tab === 'head')
+            return entry ? [{ id: entry.id, label: entry.name, thumbnail: entry.art }] : []
           }))
       }).catch(() => {})
     return () => { active = false }

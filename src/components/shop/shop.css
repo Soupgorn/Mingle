@@ -53,7 +53,7 @@
 .shop-avatar .character { width: 333px; height: 500px; }
 .shop-avatar .buddy { width: 333px; height: 500px; }
 .shop-avatar > .character > strong { display: none; }
-.shop-avatar .buddy-hat-art { left: 100px; top: 0; width: 120px; height: 84px; transform: none; }
+.shop-avatar .buddy-hat-art { left: 100px; top: 8px; width: 120px; height: 84px; transform: none; }
 
 .shop-name-row { position: absolute; left: 91px; top: -50px; z-index: 4; display: flex; align-items: center; gap: 10px; }
 .shop-name-pill {

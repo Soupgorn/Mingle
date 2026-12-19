@@ -140,7 +140,7 @@ button:disabled { opacity: .48; cursor: default; }
 .mini .buddy { width: 105px; height: 164px; }
 .mini .buddy-hat { font-size: 2.2rem; }
 /* Catalog hat art: scales with the buddy box (art is 97% of box height, centred), so the overlay keeps its place on the head. */
-.buddy-hat-art { width: 36%; height: auto; left: 30%; top: 0; transform: none; font-size: 0; }
+.buddy-hat-art { width: 36%; height: auto; left: 30%; top: 1.5%; transform: none; font-size: 0; }
 .dress { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 16px; }
 .dress > div { display: flex; align-items: center; gap: 7px; background: var(--paper); border-radius: 10px; padding: 5px 9px; }
 .dress > div > span { min-width: 26px; font-weight: 700; font-size: .88rem; }

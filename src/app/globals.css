@@ -139,6 +139,8 @@ button:disabled { opacity: .48; cursor: default; }
 .buddy-hat { position: absolute; z-index: 3; left: 50%; top: 1px; transform: translateX(-50%) rotate(-12deg); color: var(--ink); font-size: 3.2rem; line-height: 1; }
 .mini .buddy { width: 105px; height: 164px; }
 .mini .buddy-hat { font-size: 2.2rem; }
+/* Catalog hat art: scales with the buddy box (art is 97% of box height, centred), so the overlay keeps its place on the head. */
+.buddy-hat-art { width: 36%; height: auto; left: 30%; top: 0; transform: none; font-size: 0; }
 .dress { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 16px; }
 .dress > div { display: flex; align-items: center; gap: 7px; background: var(--paper); border-radius: 10px; padding: 5px 9px; }
 .dress > div > span { min-width: 26px; font-weight: 700; font-size: .88rem; }
@@ -685,6 +687,8 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .room-partner { left: 26%; transform: translateX(-50%); }.room-mine { left: 79%; transform: translateX(-50%); bottom: 72px; }
 .room-person.avatar-female { bottom: 82px; }
 .room-person.avatar-female .buddy-registration { width: 430px; height: 430px; }
+/* Square buddy boxes (430px) are wider in proportion than the 2:3 boxes the 36% rule is tuned for; use the shop's head ratio (24% wide, 36.7% from left). */
+.matching-avatar.avatar-female .buddy-hat-art, .found-peer .buddy-hat-art, .found-person.avatar-female.found-mine .buddy-hat-art, .room-person.avatar-female .buddy-hat-art { width: 24%; left: 36.7%; }
 .room-person.avatar-male .buddy-registration { width: 300px; height: 450px; }
 .room-name-tag { position: absolute; z-index: 3; top: -28px; left: 50%; width: max-content; max-width: 220px; padding: 7px 16px; border-radius: 999px; color: var(--chat-soft); background: var(--chat-brown); transform: translateX(-50%); white-space: nowrap; }
 .room-partner .room-name-tag { border: 1.5px solid var(--chat-brown); color: var(--chat-brown); background: var(--chat-soft); }

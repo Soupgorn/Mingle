@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="coin" clip-path="url(#clip0_0_30)">
+<path id="Vector" d="M11 20.1667C16.0626 20.1667 20.1667 16.0626 20.1667 11C20.1667 5.93739 16.0626 1.83333 11 1.83333C5.93739 1.83333 1.83333 5.93739 1.83333 11C1.83333 16.0626 5.93739 20.1667 11 20.1667Z" fill="#FFBF01" stroke-width="2" stroke="#4B3427"/>
+<path id="Vector_2" d="M16.0417 11C16.0417 13.7844 13.7844 16.0417 11 16.0417C8.21556 16.0417 5.95833 13.7844 5.95833 11C5.95833 8.21556 8.21556 5.95833 11 5.95833C13.7844 5.95833 16.0417 8.21556 16.0417 11Z" stroke-width="1.6" stroke="#4B3427"/>
+</g>
+<defs>
+<clipPath id="clip0_0_30">
+<rect width="22" height="22" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,43 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="900" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Background &#226;&#128;&#147; fitting room (full)" opacity="0.6" clip-path="url(#clip0_0_77)">
+<path id="Vector" d="M1440 0H0V900H1440V0Z" fill="#FFF3E0"/>
+<path id="Vector_2" d="M6 0H-20V636H6V0Z" fill="#FBE7CC"/>
+<path id="Vector_3" d="M70 0H44V636H70V0Z" fill="#FBE7CC"/>
+<path id="Vector_4" d="M134 0H108V636H134V0Z" fill="#FBE7CC"/>
+<path id="Vector_5" d="M198 0H172V636H198V0Z" fill="#FBE7CC"/>
+<path id="Vector_6" d="M262 0H236V636H262V0Z" fill="#FBE7CC"/>
+<path id="Vector_7" d="M326 0H300V636H326V0Z" fill="#FBE7CC"/>
+<path id="Vector_8" d="M390 0H364V636H390V0Z" fill="#FBE7CC"/>
+<path id="Vector_9" d="M454 0H428V636H454V0Z" fill="#FBE7CC"/>
+<path id="Vector_10" d="M518 0H492V636H518V0Z" fill="#FBE7CC"/>
+<path id="Vector_11" d="M582 0H556V636H582V0Z" fill="#FBE7CC"/>
+<path id="Vector_12" d="M646 0H620V636H646V0Z" fill="#FBE7CC"/>
+<path id="Vector_13" d="M710 0H684V636H710V0Z" fill="#FBE7CC"/>
+<path id="Vector_14" d="M774 0H748V636H774V0Z" fill="#FBE7CC"/>
+<path id="Vector_15" d="M838 0H812V636H838V0Z" fill="#FBE7CC"/>
+<path id="Vector_16" d="M902 0H876V636H902V0Z" fill="#FBE7CC"/>
+<path id="Vector_17" d="M966 0H940V636H966V0Z" fill="#FBE7CC"/>
+<path id="Vector_18" d="M1030 0H1004V636H1030V0Z" fill="#FBE7CC"/>
+<path id="Vector_19" d="M1094 0H1068V636H1094V0Z" fill="#FBE7CC"/>
+<path id="Vector_20" d="M1158 0H1132V636H1158V0Z" fill="#FBE7CC"/>
+<path id="Vector_21" d="M1222 0H1196V636H1222V0Z" fill="#FBE7CC"/>
+<path id="Vector_22" d="M1286 0H1260V636H1286V0Z" fill="#FBE7CC"/>
+<path id="Vector_23" d="M1350 0H1324V636H1350V0Z" fill="#FBE7CC"/>
+<path id="Vector_24" d="M1414 0H1388V636H1414V0Z" fill="#FBE7CC"/>
+<path id="Vector_25" d="M1440 648H0V900H1440V648Z" fill="#E8C29A"/>
+<g id="Vector_26">
+<path d="M0 708H1440ZM0 772H1440ZM0 836H1440Z" fill="black"/>
+<path d="M0 708H1440M0 772H1440M0 836H1440" stroke-width="2" stroke="#C99A6B"/>
+</g>
+<g id="Vector_27">
+<path d="M172 648V708ZM452 708V772ZM652 648V708ZM272 772V836ZM732 772V836ZM552 836V900ZM1000 648V708ZM1180 708V772ZM1320 772V836ZM900 836V900ZM100 836V900Z" fill="black"/>
+<path d="M172 648V708M452 708V772M652 648V708M272 772V836M732 772V836M552 836V900M1000 648V708M1180 708V772M1320 772V836M900 836V900M100 836V900" stroke-width="2" stroke="#C99A6B"/>
+</g>
+<path id="Vector_28" d="M1440 634H0V650H1440V634Z" fill="#E6C9A8" stroke-width="3" stroke="#4B3427"/>
+</g>
+<defs>
+<clipPath id="clip0_0_77">
+<rect width="1440" height="900" fill="white"/>
+</clipPath>
+</defs>
+</svg>

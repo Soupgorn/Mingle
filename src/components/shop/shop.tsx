@@ -2,27 +2,54 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { TopBar } from '../entry/visuals'
+import { Character, TopBar } from '../entry/visuals'
 import { api, browserClient, errorMessage, hasBackend } from '../../lib/client/supabase'
+import type { Avatar, Profile } from '../../lib/client/model'
+import { type HomeScene, type ShopCard, type ShopItem, type ShopTab, sceneKey, shopCards, shopTabs } from '../../lib/shop-catalog'
+import './shop.css'
 
-type ShopItem = { id: string; slot: string; name: string; price_coins: number | null; owned: boolean }
 type ShopData = { items: ShopItem[]; balance: number }
-const slotNames: Record<string, string> = { hat: 'หมวก', outfit: 'ชุด', frame: 'กรอบชื่อ', bubble: 'ฟองข้อความ' }
-const slotIcons: Record<string, string> = { hat: '✿', outfit: '◇', frame: '▣', bubble: '☁' }
+
+const sceneImages: Record<HomeScene, string> = {
+  cafe: '/assets/my-space/cafe.svg',
+  'living-room': '/assets/scenes/lobby/scene-furniture.svg',
+}
+const insufficientCoins = 'เหรียญไม่พอ กรุณาเติมเหรียญก่อนแลกไอเทม'
+
+function sceneItemId(scene: HomeScene): string {
+  return scene === 'cafe' ? 'scene-cafe' : 'scene-living-room'
+}
+
+function readAppliedScene(profileId: string): HomeScene {
+  try {
+    return localStorage.getItem('mingle-home-scene:' + profileId) === 'cafe' ? 'cafe' : 'living-room'
+  } catch {
+    return 'living-room'
+  }
+}
 
 export function Shop() {
   const [data, setData] = useState<ShopData | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [applied, setApplied] = useState<HomeScene>('living-room')
   const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState<string | null>(null)
+  const [tab, setTab] = useState<ShopTab>('head')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
-  const [filter, setFilter] = useState('all')
+  const [confirm, setConfirm] = useState<ShopCard | null>(null)
 
   const refresh = useCallback(async () => {
     setLoading(true)
     try {
-      const result = await api<ShopData>('shop')
-      setData(result)
+      const [shop, initialised] = await Promise.all([
+        api<ShopData>('shop'),
+        api<{ profile: Profile }>('profile/init', {}),
+      ])
+      setData(shop)
+      setProfile(initialised.profile)
+      setApplied(readAppliedScene(initialised.profile.id))
       setError('')
     } catch (problem) { setError(errorMessage(problem)) }
     finally { setLoading(false) }
@@ -39,49 +66,161 @@ export function Shop() {
     return () => { active = false }
   }, [refresh])
 
-  const groups = useMemo(() => (data?.items ?? []).filter(item => filter === 'all' || item.slot === filter), [data, filter])
+  const cards = useMemo(() => (data ? shopCards(tab, data.items, applied) : []), [data, tab, applied])
+  const selected = cards.find(card => card.id === selectedId) ?? null
+  const hatEquipped = Boolean(data?.items.some(item => item.slot === 'hat' && item.equipped))
+  const previewHat = tab === 'head' && selected ? selected.id : null
+  const characterAvatar: Avatar | null = profile
+    ? previewHat ? { ...profile.avatar, hat: previewHat } : profile.avatar
+    : null
+  const stageScene: HomeScene = (selected && sceneKey(selected.id)) || applied
 
-  async function buy(item: ShopItem) {
-    setBusy(item.id); setError(''); setNotice('')
-    try {
-      const result = await api<{ purchase: { balance: number; itemId: string } }>('shop/buy', { itemId: item.id })
-      setData(current => current ? { ...current, balance: result.purchase.balance, items: current.items.map(value => value.id === result.purchase.itemId ? { ...value, owned: true } : value) } : current)
-      setNotice(`ได้รับ ${item.name} แล้ว แตะ “สวมใส่” เพื่อใช้งาน`)
-    } catch (problem) { setError(errorMessage(problem)) }
-    finally { setBusy(null) }
+  function selectTab(next: ShopTab) {
+    setTab(next)
+    setSelectedId(next === 'scene' ? sceneItemId(applied) : null)
+    setNotice('')
   }
 
-  async function equip(item: ShopItem) {
-    setBusy(item.id); setError(''); setNotice('')
+  async function wear(itemId: string | null) {
+    setBusy(true); setError(''); setNotice('')
     try {
-      await api('shop/equip', { slot: item.slot, itemId: item.id })
-      setNotice(`สวมใส่${item.name}แล้ว`)
+      await api('shop/equip', { slot: 'hat', itemId })
+      setData(current => current ? {
+        ...current,
+        items: current.items.map(item => item.slot === 'hat' ? { ...item, equipped: item.id === itemId } : item),
+      } : current)
+      setNotice(itemId ? 'ใส่แล้ว' : 'ถอดออกแล้ว')
     } catch (problem) { setError(errorMessage(problem)) }
-    finally { setBusy(null) }
+    finally { setBusy(false) }
   }
 
-  return <><TopBar /><main className="shell shop-page">
-    <header className="shop-heading">
-      <div><p className="shop-eyebrow">MINGLE STUDIO</p><h1>ร้านแต่งตัว</h1><p>เลือกของชิ้นโปรด แล้วแต่งตัวตนของคุณให้เป็นแบบที่ชอบ</p></div>
-      <div className="coin-balance" aria-live="polite"><span aria-hidden="true">✦</span><div><small>เหรียญของฉัน</small><strong>{data ? data.balance.toLocaleString('th-TH') : '—'}</strong></div><Link href="/topup">เติมเหรียญ</Link></div>
-    </header>
-    <div className="shop-subnav"><span>เลือกดูตามหมวด</span><Link href="/settings">ตั้งค่าอวาตาร์</Link></div>
-    <div className="shop-filters" aria-label="หมวดสินค้า">{[['all', 'ทั้งหมด'], ...Object.entries(slotNames)].map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}</div>
-    {loading && <p className="shop-message" role="status">กำลังโหลดสินค้า…</p>}
-    {!loading && error && <div className="shop-message shop-error" role="alert"><p>{error}</p>{error === 'เหรียญไม่พอ กรุณาเติมเหรียญก่อนแลกไอเทม' && <Link className="back-to-shop" href="/topup">เติมเหรียญ</Link>}{hasBackend && <button type="button" onClick={() => void refresh()}>ลองอีกครั้ง</button>}</div>}
-    {!loading && !error && data && <>
-      <section className="shop-grid" aria-label="สินค้าในร้าน">
-        {groups.map(item => <article className="product-card" key={item.id}>
-          <div className={'product-art product-' + item.slot} aria-hidden="true"><span>{slotIcons[item.slot] ?? '✦'}</span><small>{slotNames[item.slot] ?? item.slot}</small></div>
-          <div className="product-info"><p className="product-category">{slotNames[item.slot] ?? item.slot}</p><h2>{item.name}</h2>
-            <div className="product-action">{item.owned ? <><span className="owned-label">✓ มีแล้ว</span><button type="button" className="primary" disabled={busy !== null} onClick={() => void equip(item)}>{busy === item.id ? 'กำลังบันทึก…' : 'สวมใส่'}</button></>
-              : <><span className="product-price"><span aria-hidden="true">✦</span> {item.price_coins === null ? '—' : item.price_coins.toLocaleString('th-TH')}</span><button type="button" disabled={busy !== null || item.price_coins === null} onClick={() => void buy(item)}>{busy === item.id ? 'กำลังซื้อ…' : 'แลกเหรียญ'}</button></>}</div>
-          </div>
-        </article>)}
-      </section>
-      {!groups.length && <p className="shop-message">หมวดนี้ยังไม่มีสินค้า ลองเลือกหมวดอื่น</p>}
+  function applyScene(card: ShopCard) {
+    const scene = sceneKey(card.id)
+    if (!scene || !profile) return
+    try {
+      localStorage.setItem('mingle-home-scene:' + profile.id, scene)
+      setApplied(scene)
+      setNotice('ใช้ฉากนี้แล้ว')
+    } catch {
+      setError('บันทึกฉากหน้าบ้านบนเบราว์เซอร์นี้ไม่สำเร็จ')
+    }
+  }
+
+  function primaryAction(): { label: string; disabled: boolean; onClick?: () => void } {
+    if (!selected) return { label: 'เลือกของที่อยากลอง', disabled: true }
+    if (tab === 'scene') {
+      if (!selected.owned) {
+        if (selected.price === null) return { label: 'เลือกของที่อยากลอง', disabled: true }
+        return { label: `ซื้อฉากนี้ · ${selected.price.toLocaleString('th-TH')} เหรียญ`, disabled: busy, onClick: () => setConfirm(selected) }
+      }
+      if (selected.equipped) return { label: 'ใช้อยู่', disabled: true }
+      return { label: 'ใช้ฉากนี้', disabled: busy, onClick: () => applyScene(selected) }
+    }
+    if (!selected.owned) {
+      if (selected.price === null) return { label: 'เลือกของที่อยากลอง', disabled: true }
+      return { label: `ซื้อ ${selected.price.toLocaleString('th-TH')} เหรียญ`, disabled: busy, onClick: () => setConfirm(selected) }
+    }
+    if (selected.equipped) return { label: 'ใส่อยู่', disabled: true }
+    return { label: 'ใส่เลย', disabled: busy, onClick: () => void wear(selected.id) }
+  }
+
+  const primary = primaryAction()
+  const secondaryIsReset = tab === 'scene'
+  const secondaryDisabled = secondaryIsReset
+    ? busy || !data
+    : busy || !data || tab !== 'head' || !hatEquipped
+
+  function renderStatus(card: ShopCard) {
+    if (tab === 'scene') {
+      if (card.equipped) return <span className="shop-pill shop-pill-applied">มีแล้ว · ใช้อยู่</span>
+      if (card.owned) return <span className="shop-pill shop-pill-owned">มีแล้ว</span>
+      if (card.comingSoon) return <span className="shop-pill shop-pill-applied">เร็ว ๆ นี้</span>
+      if (card.price !== null) return <span className="shop-price"><img src="/assets/shop/coin-small.svg" width={16} height={16} alt="" />{card.price.toLocaleString('th-TH')}</span>
+      return null
+    }
+    if (card.equipped) return <span className="shop-pill shop-pill-equipped">ใส่อยู่</span>
+    if (card.owned) return <span className="shop-pill shop-pill-owned">มีแล้ว</span>
+    if (card.price !== null) return <span className="shop-price"><img src="/assets/shop/coin-small.svg" width={16} height={16} alt="" />{card.price.toLocaleString('th-TH')}</span>
+    return null
+  }
+
+  return <main className="shop-screen">
+    <TopBar variant="shop" balance={data?.balance ?? null} balanceLoading={loading} />
+
+    {tab === 'scene' ? <>
+      <div className="shop-scene-box">
+        <img className="shop-scene-bg" src={sceneImages[stageScene]} alt="" />
+        {selected && <span className="shop-preview-label">ลองฉากอยู่: {selected.name}</span>}
+        {profile && <div className="shop-avatar shop-avatar-scene">
+          <Character name="" avatar={characterAvatar} />
+        </div>}
+      </div>
+    </> : <>
+      <img className="shop-backdrop" src="/assets/shop/fitting-room-full.svg" width={1440} height={900} alt="" />
+      <img className="shop-stage-art" src="/assets/shop/fitting-room-stage.svg" width={800} height={780} alt="" />
+      <img className="shop-spotlight" src="/assets/shop/spotlight.svg" width={368} height={634} alt="" />
+      {selected && <span className="shop-preview-label shop-preview-head">ลองใส่อยู่: {selected.name}</span>}
+      <div className="shop-avatar shop-avatar-head">
+        <Character name="" avatar={characterAvatar} />
+        {profile && <div className="shop-name-row">
+          <span className="shop-name-pill">{profile.alias}</span>
+          <button type="button" className="shop-smile" aria-label="ส่งอีโมจิ"><img src="/assets/shop/smile.svg" width={26} height={26} alt="" /></button>
+        </div>}
+      </div>
     </>}
-    {notice && <p className="shop-toast" role="status">{notice}</p>}
-    <p className="shop-footnote">รายการสินค้าและราคาอ้างอิงจากร้านค้าในระบบ · เหรียญไม่มีมูลค่าเป็นเงินจริง</p>
-  </main></>
+
+    <section className="shop-panel" aria-label="ร้านค้า" data-confirm-id={confirm?.id}>
+      <header className="shop-panel-head">
+        <div>
+          <h1 className="shop-panel-title">ร้านค้า</h1>
+          <p className="shop-panel-sub">ของแต่งตัวและฉากบ้าน ไม่ต้องจ่ายเพื่อเข้าห้องคุย</p>
+        </div>
+        <span className="shop-coin-pill" aria-live="polite">
+          <img src="/assets/shop/coin.svg" width={22} height={22} alt="" />
+          {data ? data.balance.toLocaleString('th-TH') : '—'}
+        </span>
+      </header>
+
+      <div className="shop-tabs" role="tablist" aria-label="หมวดสินค้า">
+        {shopTabs.map(item => <button key={item.id} type="button" role="tab" className="shop-tab"
+          aria-selected={tab === item.id} onClick={() => selectTab(item.id)}>{item.label}</button>)}
+      </div>
+
+      {loading && <p className="shop-empty" role="status">กำลังโหลดสินค้า…</p>}
+      {!loading && data && tab !== 'scene' && cards.length === 0 && <p className="shop-empty">ยังไม่มีของในหมวดนี้ เร็ว ๆ นี้</p>}
+      {!loading && data && cards.length > 0 && <div className="shop-grid">
+        {cards.map(card => {
+          const isSelected = card.id === selectedId
+          const isScene = tab === 'scene'
+          return <button key={card.id} type="button" aria-pressed={isSelected}
+            className={'shop-card' + (isScene ? ' shop-card-scene' : '')}
+            disabled={card.comingSoon} onClick={() => setSelectedId(card.id)}>
+            {isScene
+              ? <img className="shop-card-thumb" src={card.art} width={126} height={84} alt="" />
+              : <span className="shop-card-art"><img src={card.art} width={64} height={64} alt="" /></span>}
+            <span className="shop-card-name">{card.name}</span>
+            {renderStatus(card)}
+          </button>
+        })}
+      </div>}
+
+      {tab === 'scene' && <p className="shop-scene-note">ฉากใช้ได้เฉพาะหน้าบ้าน ส่วนห้องคุยจะเป็นฉากตามสถานที่ที่เลือก</p>}
+
+      {error && <div className="shop-alert" role="alert">
+        <p>{error}</p>
+        {error === insufficientCoins && <Link className="shop-alert-link" href="/topup">เติมเหรียญ</Link>}
+        {!loading && hasBackend && !data && <button type="button" className="shop-btn-inline" onClick={() => void refresh()}>ลองอีกครั้ง</button>}
+      </div>}
+      {notice && <p className="shop-notice" role="status">{notice}</p>}
+
+      <div className="shop-actions">
+        <button type="button" className="shop-btn shop-btn-secondary"
+          disabled={secondaryDisabled}
+          onClick={() => secondaryIsReset ? setSelectedId(sceneItemId(applied)) : void wear(null)}>
+          {secondaryIsReset ? 'กลับฉากเดิม' : 'ถอดออก'}
+        </button>
+        <button type="button" className="shop-btn shop-btn-primary" disabled={primary.disabled} onClick={primary.onClick}>{primary.label}</button>
+      </div>
+    </section>
+  </main>
 }

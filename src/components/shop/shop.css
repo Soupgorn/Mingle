@@ -1,0 +1,243 @@
+/* Shop browse screen. Design size 1440 x 900; every box is placed in px on .shop-screen. */
+
+.shop-screen {
+  --shop-cream: #fff3e0;
+  --shop-soft: #fffaf2;
+  --shop-brown: #4b3427;
+  --shop-muted: #806b5a;
+  --shop-border: #ddcdb9;
+  --shop-red: #e55251;
+  --shop-lyel: #fff0b5;
+  --shop-yellow: #ffbf01;
+
+  position: relative;
+  width: 1440px;
+  min-height: 900px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--shop-cream);
+  color: var(--shop-brown);
+  font: 400 16px/24px Mali, "Noto Sans Thai", Tahoma, sans-serif;
+}
+
+.shop-screen button { min-height: 0; margin: 0; font: inherit; }
+.shop-screen button:hover:not(:disabled) { border-color: var(--shop-brown); }
+.shop-screen > .lobby-topbar { z-index: 6; }
+
+/* Head tab backdrop and stage (frame 04) */
+.shop-backdrop { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; z-index: 0; display: block; }
+.shop-stage-art { position: absolute; left: 32px; top: 88px; width: 800px; height: 780px; z-index: 1; display: block; }
+.shop-spotlight { position: absolute; left: 312px; top: 155px; width: 368px; height: 634px; z-index: 2; display: block; pointer-events: none; }
+
+/* Scene tab stage (frame 24) */
+.shop-scene-box {
+  position: absolute;
+  left: 32px;
+  top: 88px;
+  width: 800px;
+  height: 780px;
+  box-sizing: border-box;
+  border: 2px solid var(--shop-brown);
+  border-radius: 24px;
+  overflow: hidden;
+  z-index: 1;
+  background: var(--shop-soft);
+}
+.shop-scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.shop-scene-box .shop-preview-label { left: auto; top: 22px; right: 22px; }
+
+/* Avatar box: 333 x 500. Head positions are relative to the screen, scene positions to the scene box (2px border offset). */
+.shop-avatar { position: absolute; z-index: 3; width: 333px; height: 500px; }
+.shop-avatar-head { left: 332px; top: 305px; }
+.shop-avatar-scene { left: 231px; top: 258px; }
+.shop-avatar .character { width: 333px; height: 500px; }
+.shop-avatar .buddy { width: 333px; height: 500px; }
+.shop-avatar > .character > strong { display: none; }
+.shop-avatar .buddy-hat-art { left: 100px; top: 0; width: 120px; height: 84px; transform: none; }
+
+.shop-name-row { position: absolute; left: 91px; top: -50px; z-index: 4; display: flex; align-items: center; gap: 10px; }
+.shop-name-pill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 45px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--shop-brown);
+  border-radius: 999px;
+  background: var(--shop-brown);
+  color: var(--shop-cream);
+  font: 600 20px/22px Mali, sans-serif;
+  white-space: nowrap;
+}
+.shop-smile {
+  display: inline-grid;
+  place-items: center;
+  padding: 8px;
+  border: 1.5px solid var(--shop-brown);
+  border-radius: 999px;
+  background: var(--shop-soft);
+  line-height: 0;
+}
+.shop-smile img { display: block; }
+
+.shop-preview-label {
+  position: absolute;
+  left: 56px;
+  top: 112px;
+  z-index: 4;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  border: 1.5px solid var(--shop-brown);
+  border-radius: 999px;
+  background: var(--shop-soft);
+  color: var(--shop-brown);
+  font: 600 14px/20px Mali, sans-serif;
+  white-space: nowrap;
+}
+
+/* Panel: 552 x 780 at (856, 88) */
+.shop-panel {
+  position: absolute;
+  left: 856px;
+  top: 88px;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 552px;
+  height: 780px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: 2px solid var(--shop-border);
+  border-radius: 24px;
+  background: var(--shop-soft);
+}
+.shop-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.shop-panel-title { margin: 0; font: 700 32px/44px "Chakra Petch", sans-serif; color: var(--shop-brown); }
+.shop-panel-sub { margin: 0; font: 400 14px/22px Mali, sans-serif; color: var(--shop-muted); }
+.shop-coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border: 1.5px solid var(--shop-brown);
+  border-radius: 999px;
+  background: var(--shop-lyel);
+  font: 600 15px/22px Mali, sans-serif;
+  white-space: nowrap;
+}
+.shop-coin-pill img { display: block; }
+
+.shop-tabs {
+  display: flex;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1.5px solid var(--shop-border);
+  border-radius: 14px;
+  background: var(--shop-cream);
+}
+.shop-tab {
+  flex: 1;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--shop-brown);
+  font: 500 14px/20px Mali, sans-serif;
+  cursor: pointer;
+}
+.shop-tab[aria-selected="true"] { background: var(--shop-brown); color: var(--shop-cream); font-weight: 600; }
+
+.shop-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 150px;
+  padding: 12px;
+  border: 1.5px solid var(--shop-border);
+  border-radius: 18px;
+  background: var(--shop-cream);
+  color: var(--shop-brown);
+  text-align: left;
+  cursor: pointer;
+}
+.shop-card[aria-pressed="true"] { border: 2px solid var(--shop-brown); background: var(--shop-lyel); }
+.shop-card:disabled { cursor: default; }
+.shop-card-scene { border-radius: 16px; }
+.shop-card-art {
+  display: block;
+  padding: 18px 0;
+  border-radius: 12px;
+  background: var(--shop-soft);
+  text-align: center;
+}
+.shop-card-art img { display: block; margin: 0 auto; }
+.shop-card-thumb { display: block; width: 126px; max-width: 100%; height: 84px; }
+.shop-card-name { font: 600 15px/22px Mali, sans-serif; color: var(--shop-brown); }
+.shop-card-scene .shop-card-name { font-size: 14px; line-height: 20px; }
+
+.shop-pill {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: 600 12px/18px Mali, sans-serif;
+  white-space: nowrap;
+}
+.shop-pill-equipped { background: var(--shop-red); color: var(--shop-soft); }
+.shop-pill-owned { box-sizing: border-box; border: 1.2px solid var(--shop-brown); color: var(--shop-brown); }
+.shop-pill-applied { box-sizing: border-box; border: 1px solid var(--shop-border); background: var(--shop-soft); color: var(--shop-muted); }
+
+.shop-price { display: flex; align-items: center; gap: 4px; font: 700 14px/20px Mali, sans-serif; color: var(--shop-brown); }
+.shop-card-scene .shop-price { gap: 6px; font-weight: 600; }
+.shop-price img { display: block; }
+
+.shop-scene-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--shop-cream);
+  font: 400 13px/20px Mali, sans-serif;
+  color: var(--shop-muted);
+}
+.shop-empty { margin: 0; font: 400 14px/22px Mali, sans-serif; color: var(--shop-muted); }
+
+.shop-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--shop-soft);
+  color: var(--shop-red);
+  font: 600 14px/20px Mali, sans-serif;
+}
+.shop-alert p { margin: 0; }
+.shop-alert-link { color: var(--shop-brown); text-decoration: underline; }
+.shop-btn-inline { padding: 4px 10px; border: 1px solid var(--shop-brown); border-radius: 999px; background: transparent; color: var(--shop-brown); }
+.shop-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--shop-lyel);
+  color: var(--shop-brown);
+  font: 600 14px/20px Mali, sans-serif;
+}
+
+.shop-actions { display: flex; gap: 12px; margin-top: auto; }
+.shop-btn {
+  box-sizing: border-box;
+  padding: 16px 24px;
+  border: 1.5px solid var(--shop-brown);
+  border-radius: 16px;
+  font: 600 16px/24px Mali, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shop-btn:disabled { opacity: .5; cursor: default; }
+.shop-btn-secondary { background: var(--shop-soft); color: var(--shop-brown); }
+.shop-btn-primary { flex: 1; background: var(--shop-brown); color: var(--shop-cream); }

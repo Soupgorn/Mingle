@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Avatar } from '../../lib/client/model'
 import { defaultRegistrationAvatar, isRegistrationBase, registrationLayers } from '../../lib/client/registration-assets'
+import { shopCatalog } from '../../lib/shop-catalog'
 
 export function TopBar({ variant, balance, balanceLoading, balanceError, onRetryBalance }: {
   variant?: 'lobby' | 'chat' | 'shop'
@@ -33,6 +34,14 @@ export function TopBar({ variant, balance, balanceLoading, balanceError, onRetry
   </header>
 }
 
+function HatMark({ hat }: { hat: string }) {
+  const entry = shopCatalog.find(item => item.id === hat)
+  if (entry) return entry.overlay
+    ? <img className="buddy-hat buddy-hat-art" src={entry.overlay} width={120} height={84} alt="" draggable={false} />
+    : null
+  return <span className="buddy-hat">{hat === 'hat-star' ? '★' : hat.endsWith('2') ? '✦' : hat.endsWith('3') ? '☾' : '✿'}</span>
+}
+
 export function Character({ name, avatar, small = false, lobby = false }: { name: string; avatar: Avatar | null; small?: boolean; lobby?: boolean }) {
   const frame = avatar?.frame === 'frame-sunset' ? '2' : avatar?.frame?.slice(-1) ?? '0'
   const base = isRegistrationBase(avatar?.base) ? avatar.base : defaultRegistrationAvatar.base
@@ -43,7 +52,7 @@ export function Character({ name, avatar, small = false, lobby = false }: { name
   })
   return <div className={'character frame-' + frame + (small ? ' mini' : '') + (lobby ? ' lobby-character' : '')}>
     <div className="buddy buddy-registration" aria-hidden="true">
-      {avatar?.hat && <span className="buddy-hat">{avatar.hat === 'hat-star' ? '★' : avatar.hat.endsWith('2') ? '✦' : avatar.hat.endsWith('3') ? '☾' : '✿'}</span>}
+      {avatar?.hat && <HatMark hat={avatar.hat} />}
       {layers.map(path => (
         // Layer these same-origin SVGs on their shared canvas.
         // eslint-disable-next-line @next/next/no-img-element

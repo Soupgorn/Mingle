@@ -84,7 +84,8 @@ export function Shop() {
   async function wear(itemId: string | null) {
     setBusy(true); setError(''); setNotice('')
     try {
-      await api('shop/equip', { slot: 'hat', itemId })
+      const result = await api<{ avatar: Avatar }>('shop/equip', { slot: 'hat', itemId })
+      setProfile(current => current ? { ...current, avatar: result.avatar } : current)
       setData(current => current ? {
         ...current,
         items: current.items.map(item => item.slot === 'hat' ? { ...item, equipped: item.id === itemId } : item),

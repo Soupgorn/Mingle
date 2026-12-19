@@ -1,5 +1,19 @@
 /* Shop browse screen. Design size 1440 x 900; every box is placed in px on .shop-screen. */
 
+/* Full-width page behind the 1440 x 900 canvas. Same wall and floor as the lobby, so wide windows keep the same background and the canvas never scales. */
+.shop-page {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: auto;
+  background:
+    linear-gradient(#e9c9a2, #e9c9a2) 0 638px / 100% 12px no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 42px, #cfa276 42px 44px) 0 646px / 100% calc(100% - 646px) no-repeat,
+    linear-gradient(rgb(226 185 142 / 60%), rgb(226 185 142 / 60%)) 0 648px / 100% calc(100% - 648px) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 24px, #f8ddbc 24px 48px) 8px 0 / auto 648px repeat-x,
+    linear-gradient(rgb(252 231 204 / 80%), rgb(252 231 204 / 80%)) 0 0 / 100% 648px no-repeat,
+    #fff3e0;
+}
+
 .shop-screen {
   --shop-cream: #fff3e0;
   --shop-soft: #fffaf2;

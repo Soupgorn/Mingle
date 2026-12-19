@@ -23,6 +23,8 @@ try {
     alter table realtime.messages enable row level security;
     grant usage on schema realtime to authenticated;
     grant select, insert on realtime.messages to authenticated;
+    create schema cron;
+    create function cron.schedule(text, text, text) returns bigint language sql as $$ select 1::bigint $$;
   `);
   const migrationDir = new URL('../migrations/', import.meta.url);
   // The embedded PostgreSQL build has no pg_cron worker. Call both jobs directly below.

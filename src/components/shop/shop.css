@@ -22,12 +22,12 @@
 
 .shop-screen button { min-height: 0; margin: 0; font: inherit; }
 .shop-screen button:hover:not(:disabled) { border-color: var(--shop-brown); }
-.shop-screen > .lobby-topbar { z-index: 6; }
+.shop-screen > .lobby-topbar { z-index: 6; margin-top: 16px; } /* same offset as the lobby, so the bar does not jump */
 
 /* Head tab backdrop and stage (frame 04) */
 .shop-backdrop { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; z-index: 0; display: block; }
-.shop-stage-art { position: absolute; left: 32px; top: 88px; width: 800px; height: 780px; z-index: 1; display: block; }
-.shop-spotlight { position: absolute; left: 312px; top: 155px; width: 368px; height: 634px; z-index: 2; display: block; pointer-events: none; }
+.shop-stage-art { position: absolute; left: 77px; top: 88px; width: 800px; height: 780px; z-index: 1; display: block; }
+.shop-spotlight { position: absolute; left: 357px; top: 155px; width: 368px; height: 634px; z-index: 2; display: block; pointer-events: none; }
 
 /* Scene tab stage (frame 24) */
 .shop-scene-box {
@@ -46,16 +46,15 @@
 .shop-scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .shop-scene-box .shop-preview-label { left: auto; top: 22px; right: 22px; }
 
-/* Avatar box: 333 x 500. Head positions are relative to the screen, scene positions to the scene box (2px border offset). */
-.shop-avatar { position: absolute; z-index: 3; width: 333px; height: 500px; }
-.shop-avatar-head { left: 332px; top: 305px; }
-.shop-avatar-scene { left: 231px; top: 258px; }
-.shop-avatar .character { width: 333px; height: 500px; }
-.shop-avatar .buddy { width: 333px; height: 500px; }
+/* Avatar box: 376 x 558, same size and screen position as the lobby character so switching pages does not move it. Head positions are relative to the screen, scene positions to the scene box (2px border offset). */
+.shop-avatar { position: absolute; z-index: 3; width: 376px; height: 558px; }
+.shop-avatar-head { left: 355px; top: 257px; }
+.shop-avatar-scene { left: 321px; top: 167px; }
+.shop-avatar .character { width: 376px; height: 558px; }
+.shop-avatar .buddy { width: 376px; height: 558px; }
 .shop-avatar > .character > strong { display: none; }
-.shop-avatar .buddy-hat-art { left: 100px; top: 8px; width: 120px; height: 84px; transform: none; }
 
-.shop-name-row { position: absolute; left: 91px; top: -50px; z-index: 4; display: flex; align-items: center; gap: 10px; }
+.shop-name-row { position: absolute; left: 124px; top: -38px; z-index: 4; display: flex; align-items: center; gap: 10px; }
 .shop-name-pill {
   display: inline-flex;
   align-items: center;

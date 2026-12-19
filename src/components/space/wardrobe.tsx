@@ -7,6 +7,7 @@ import {
   defaultRegistrationAvatar, isRegistrationBase, registrationItems, type RegistrationBase,
 } from '../../lib/client/registration-assets'
 import { api, errorMessage, hasBackend } from '../../lib/client/supabase'
+import { shopCatalog } from '../../lib/shop-catalog'
 import './panels.css'
 
 type WardrobeItem = { id: string; label: string; thumbnail?: string }
@@ -35,7 +36,7 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
 }) {
   const [category, setCategory] = useState<Category>(categories[0])
   const [draft, setDraft] = useState<Avatar>({})
-  const [extraHats, setExtraHats] = useState<WardrobeItem[]>([])
+  const [shopHats, setShopHats] = useState<WardrobeItem[]>([])
   const [savingHat, setSavingHat] = useState(false)
   const [notice, setNotice] = useState('')
   const [failure, setFailure] = useState('')
@@ -43,8 +44,10 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
   const base = isRegistrationBase(preview.base) ? preview.base : defaultRegistrationAvatar.base
   const selected = preview[category.field] ??
     (base === 'male' && category.field !== 'hat' && category.field !== 'starterShoes' ? defaultRegistrationAvatar[category.field] : null)
+  // Legacy starter hats stay only while one of them is the saved hat, so existing accounts keep their look.
+  const legacyHats = starterHats.filter(hat => hat.id === avatar.hat)
   const items: WardrobeItem[] = category.id === 'hat'
-    ? [...starterHats, ...extraHats]
+    ? [...legacyHats, ...shopHats]
     : registrationItems.filter(item => item.base === base && item.slot === category.id)
 
   useEffect(() => {
@@ -52,9 +55,11 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
     let active = true
     void api<{ items?: { id: string; slot: string; name: string; owned: boolean }[] }>('shop')
       .then(({ items }) => {
-        if (active) setExtraHats((items ?? []).filter(item => item.slot === 'hat' && item.owned &&
-          !starterHats.some(hat => hat.id === item.id))
-          .map(item => ({ id: item.id, label: item.name })))
+        if (active) setShopHats((items ?? []).filter(item => item.slot === 'hat' && item.owned)
+          .map(item => {
+            const entry = shopCatalog.find(catalogItem => catalogItem.id === item.id)
+            return { id: item.id, label: entry?.name ?? item.name, thumbnail: entry?.art }
+          }))
       }).catch(() => {})
     return () => { active = false }
   }, [profileId])
@@ -68,7 +73,7 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
     setNotice('')
     setFailure('')
     const patch = { ...draft }
-    const paidHat = extraHats.find(item => item.id === patch.hat)
+    const paidHat = shopHats.find(item => item.id === patch.hat)
     if (paidHat) {
       delete patch.hat
     }

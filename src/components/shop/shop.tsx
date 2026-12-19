@@ -58,6 +58,21 @@ export function Shop() {
     finally { setLoading(false) }
   }, [])
 
+  const screenRef = useRef<HTMLElement>(null)
+  // The screen is a fixed 1440 x 900 canvas; scale it to the window width so it fills like the lobby.
+  useEffect(() => {
+    const fit = () => {
+      const el = screenRef.current
+      if (!el) return
+      const zoom = window.innerWidth / 1440
+      el.style.zoom = String(zoom)
+      el.style.minHeight = `${Math.max(900, window.innerHeight / zoom)}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+
   useEffect(() => {
     let active = true
     if (!hasBackend) { setError('ร้านค้าใช้ได้เมื่อเข้าสู่ระบบ'); setLoading(false); return }
@@ -192,7 +207,7 @@ export function Shop() {
     return null
   }
 
-  return <main className="shop-screen">
+  return <main className="shop-screen" ref={screenRef}>
     <TopBar variant="shop" balance={data?.balance ?? null} balanceLoading={loading} />
 
     {tab === 'scene' ? <>

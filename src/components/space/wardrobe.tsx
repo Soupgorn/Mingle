@@ -137,18 +137,5 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
         <button type="button" className="space-collection-save" disabled={!Object.keys(draft).length || busy || savingHat} onClick={() => void save()}>บันทึกชุดนี้</button>
       </footer>
     </section>
-    <section className="space-wardrobe-extras" aria-label="ตัวเลือกการแสดงผลเพิ่มเติม">
-      {([['frame', 'กรอบชื่อ'], ['bubble', 'ฟองข้อความ']] as const).map(([field, label]) => <fieldset className="space-base" key={field} disabled={busy || savingHat}>
-        <legend>{label}</legend>
-        <div className="space-extra-choices">
-          {[1, 2, 3].map(index => {
-            const id = field + '-' + index
-            return <button type="button" key={id} aria-pressed={preview[field] === id}
-              onClick={() => { setNotice(''); setDraft({ ...draft, [field]: id }) }}>แบบ {index}</button>
-          })}
-        </div>
-      </fieldset>)}
-      <button className="space-collection-save" type="button" disabled={!Object.keys(draft).length || busy || savingHat} onClick={() => void save()}>บันทึกรูปแบบ</button>
-    </section>
   </>
 }

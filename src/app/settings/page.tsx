@@ -197,7 +197,7 @@ function MySpace() {
         <Link href="/shop">ร้านค้า</Link>
         <Link href="/settings" aria-current="page">{tab === 'wardrobe' ? 'พื้นที่ของฉัน' : 'ห้องเรา'}</Link>
       </nav>
-      <Link href="/shop" className="space-wallet" aria-label={balance == null ? 'ยอดเหรียญ' : `ยอดเหรียญ ${balance}`}>
+      <Link href="/topup" className="space-wallet" aria-label={`ยอดเหรียญ ${balance ?? 'กำลังโหลด'} ไปหน้าเติมเหรียญ`}>
         <i aria-hidden="true" />{balance?.toLocaleString('th-TH') ?? (walletLoading ? <Skeleton width={34} height={12} /> : '—')}
       </Link>
     </header>

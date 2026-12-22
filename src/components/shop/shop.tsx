@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Character, TopBar } from '../entry/visuals'
+import { CardSkeletons, CharacterSkeleton, Skeleton } from '../skeleton'
 import { PurchaseModal } from './purchase-modal'
 import { api, browserClient, errorMessage, hasBackend } from '../../lib/client/supabase'
 import type { Avatar, Profile } from '../../lib/client/model'
-import { type HomeScene, type ShopCard, type ShopItem, type ShopTab, sceneKey, shopCards, shopTabs } from '../../lib/shop-catalog'
+import { type HomeScene, type ShopCard, type ShopItem, type ShopTab, sceneKey, shopCards, shopCatalog, shopTabs } from '../../lib/shop-catalog'
 import './shop.css'
 
 type ShopData = { items: ShopItem[]; balance: number }
@@ -45,6 +46,7 @@ export function Shop() {
 
   const refresh = useCallback(async () => {
     setLoading(true)
+    setError('')
     try {
       const [shop, initialised] = await Promise.all([
         api<ShopData>('shop'),
@@ -70,9 +72,12 @@ export function Shop() {
   }, [refresh])
 
   const cards = useMemo(() => (data ? shopCards(tab, data.items, applied) : []), [data, tab, applied])
+  const catalogCount = shopCatalog.filter(entry => entry.tab === tab).length
   const selected = cards.find(card => card.id === selectedId) ?? null
   const hatEquipped = Boolean(data?.items.some(item => item.slot === 'hat' && item.equipped))
   const previewHat = tab === 'head' && selected ? selected.id : null
+  // Until the account arrives there is no avatar to draw; Character would fall back to the default boy.
+  const loadingProfile = loading && !profile
   const characterAvatar: Avatar | null = profile
     ? previewHat ? { ...profile.avatar, hat: previewHat } : profile.avatar
     : null
@@ -199,8 +204,8 @@ export function Shop() {
       <div className="shop-scene-box">
         <img className="shop-scene-bg" src={sceneImages[stageScene]} alt="" />
         {selected && <span className="shop-preview-label">ลองฉากอยู่: {selected.name}</span>}
-        {profile && <div className="shop-avatar shop-avatar-scene">
-          <Character name="" avatar={characterAvatar} />
+        {(profile || loadingProfile) && <div className="shop-avatar shop-avatar-scene">
+          {profile ? <Character skeleton name="" avatar={characterAvatar} /> : <CharacterSkeleton />}
         </div>}
       </div>
     </> : <>
@@ -209,7 +214,11 @@ export function Shop() {
       <img className="shop-spotlight" src="/assets/shop/spotlight.svg" width={368} height={634} alt="" />
       {selected && <span className="shop-preview-label shop-preview-head">ลองใส่อยู่: {selected.name}</span>}
       <div className="shop-avatar shop-avatar-head">
-        <Character name="" avatar={characterAvatar} />
+        {profile && <Character skeleton name="" avatar={characterAvatar} />}
+        {loadingProfile && <>
+          <CharacterSkeleton />
+          <div className="shop-name-row"><Skeleton width={96} height={45} /><Skeleton width={45} height={45} /></div>
+        </>}
         {profile && <div className="shop-name-row">
           <span className="shop-name-pill">{profile.alias}</span>
           <button type="button" className="shop-smile" aria-label="ส่งอีโมจิ"><img src="/assets/shop/smile.svg" width={26} height={26} alt="" /></button>
@@ -225,7 +234,7 @@ export function Shop() {
         </div>
         <span className="shop-coin-pill" aria-live="polite">
           <img src="/assets/shop/coin.svg" width={22} height={22} alt="" />
-          {data ? data.balance.toLocaleString('th-TH') : '—'}
+          {data ? data.balance.toLocaleString('th-TH') : loading ? <Skeleton width={34} height={12} /> : '—'}
         </span>
       </header>
 
@@ -234,8 +243,11 @@ export function Shop() {
           aria-selected={tab === item.id} onClick={() => selectTab(item.id)}>{item.label}</button>)}
       </div>
 
-      {loading && <p className="shop-empty" role="status">กำลังโหลดสินค้า…</p>}
-      {!loading && data && tab !== 'scene' && cards.length === 0 && <p className="shop-empty">ยังไม่มีของในหมวดนี้ เร็ว ๆ นี้</p>}
+      {loading && <>
+        <p className="visually-hidden" role="status">กำลังโหลดสินค้า…</p>
+        {catalogCount > 0 && <div className="shop-grid"><CardSkeletons count={catalogCount} statusHeight={tab === 'scene' ? 24 : 20} scene={tab === 'scene'} className={'shop-card shop-card-loading' + (tab === 'scene' ? ' shop-card-scene' : '')} /></div>}
+      </>}
+      {(loading ? catalogCount === 0 : data && tab !== 'scene' && cards.length === 0) && <p className="shop-empty">ยังไม่มีของในหมวดนี้ เร็ว ๆ นี้</p>}
       {!loading && data && cards.length > 0 && <div className="shop-grid">
         {cards.map(card => {
           const isSelected = card.id === selectedId

@@ -228,6 +228,10 @@
 .space-scene-store span { font: 700 28px/32px 'Chakra Petch', sans-serif; }
 .space-scene-info { margin: 0; padding: 8px 12px; border-radius: 12px; background: #fff3e0; color: #806b5a; font: 400 13px/20px Mali, sans-serif; }
 
+.space-avatar-skeleton { height: var(--space-avatar-height); }
+.space-name-skeleton { margin: 20px auto 0; }
+.space-skeleton-fill { flex: 1; }
+
 @media (max-width: 1000px) {
   .space-collection { padding: 20px; }
   .space-item { padding: 8px; }

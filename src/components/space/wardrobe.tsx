@@ -8,6 +8,7 @@ import {
 } from '../../lib/client/registration-assets'
 import { api, errorMessage, hasBackend } from '../../lib/client/supabase'
 import { shopCatalog } from '../../lib/shop-catalog'
+import { CardSkeletons } from '../skeleton'
 import './panels.css'
 
 type WardrobeItem = { id: string; label: string; thumbnail?: string }
@@ -37,6 +38,7 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
   const [category, setCategory] = useState<Category>(categories[0])
   const [draft, setDraft] = useState<Avatar>({})
   const [shopHats, setShopHats] = useState<WardrobeItem[]>([])
+  const [loadingHats, setLoadingHats] = useState(Boolean(hasBackend && profileId))
   const [savingHat, setSavingHat] = useState(false)
   const [notice, setNotice] = useState('')
   const [failure, setFailure] = useState('')
@@ -61,7 +63,7 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
             const entry = shopCatalog.find(catalogItem => catalogItem.id === item.id && catalogItem.tab === 'head')
             return entry ? [{ id: entry.id, label: entry.name, thumbnail: entry.art }] : []
           }))
-      }).catch(() => {})
+      }).catch(() => {}).finally(() => { if (active) setLoadingHats(false) })
     return () => { active = false }
   }, [profileId])
 
@@ -102,7 +104,7 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
   return <>
     <div className="space-visual space-visual-wardrobe">
       <div className="space-avatar space-avatar-wardrobe">
-        <Character lobby avatar={preview} name={alias} />
+        <Character lobby skeleton avatar={preview} name={alias} />
         <span className="space-own-name">{alias} (คุณ)</span>
       </div>
     </div>
@@ -118,7 +120,7 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
       <div className="space-categories" role="group" aria-label="หมวดตู้เสื้อผ้า">
         {categories.map(option => <button type="button" key={option.id} aria-pressed={category.id === option.id} onClick={() => setCategory(option)}>{option.label}</button>)}
       </div>
-      <div className="space-item-grid">
+      <div className="space-item-grid" aria-busy={category.id === 'hat' && loadingHats}>
         {items.map(item => <button className="space-item" type="button" key={item.id}
           aria-pressed={selected === item.id} disabled={busy || savingHat}
           onClick={() => { setNotice(''); setDraft({ ...draft, [category.field]: selected === item.id && category.id === 'hat' ? null : item.id }) }}>
@@ -128,8 +130,9 @@ export default function Wardrobe({ avatar, alias, profileId, onSaveAvatar, onEqu
           <strong>{item.label}</strong>
           <span className="space-item-status">{selected === item.id ? 'ใส่อยู่' : 'มีแล้ว'}</span>
         </button>)}
+        {category.id === 'hat' && loadingHats && <CardSkeletons count={3 - items.length} className="space-item" />}
       </div>
-      {!items.length && <p className="space-item-empty">ยังไม่มีไอเท็มในหมวดนี้สำหรับตัวละครที่เลือก</p>}
+      {!items.length && !(category.id === 'hat' && loadingHats) && <p className="space-item-empty">ยังไม่มีไอเท็มในหมวดนี้สำหรับตัวละครที่เลือก</p>}
       {failure && <p role="alert" className="space-collection-error">{failure}</p>}
       {notice && <p role="status" className="space-collection-note">{notice}</p>}
       <footer className="space-collection-actions">

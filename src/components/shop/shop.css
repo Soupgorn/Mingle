@@ -186,6 +186,7 @@
   cursor: pointer;
 }
 .shop-card[aria-pressed="true"] { border: 2px solid var(--shop-brown); background: var(--shop-lyel); }
+.shop-card-loading { cursor: default; }
 .shop-card:disabled { cursor: default; }
 .shop-card-scene { border-radius: 16px; }
 .shop-card-art {

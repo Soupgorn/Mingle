@@ -59,6 +59,7 @@
   background: var(--lobby-cream);
 }
 .fig-topup-pack .balance-coin { flex: 0 0 26px; height: 26px; }
+.fig-topup-price-skeleton { margin-inline-start: auto; }
 .fig-topup-pack b { margin-inline-start: auto; font: 600 21px/28px "Chakra Petch", Mali, sans-serif; }
 .fig-topup-pack small { padding: 0 10px; border-radius: 999px; color: var(--lobby-soft); background: #e55251; }
 .fig-topup-packs input:checked + .fig-topup-pack { border-color: var(--lobby-brown); box-shadow: inset 0 0 0 1px var(--lobby-brown); background: var(--lobby-selected); }

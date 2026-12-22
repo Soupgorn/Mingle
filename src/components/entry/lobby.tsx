@@ -1,5 +1,6 @@
 'use client'
 
+import { CharacterSkeleton, Skeleton } from '../skeleton'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -26,6 +27,7 @@ export function Lobby() {
   const [homeScene, setHomeScene] = useState('living-room')
   const [outfit, setOutfit] = useState<Avatar | null>(null)
   const [authReady, setAuthReady] = useState(!hasBackend)
+  const [initializing, setInitializing] = useState(hasBackend)
   const [sessionReady, setSessionReady] = useState(!hasBackend)
   const [profileError, setProfileError] = useState(false)
   const [checked, setChecked] = useState(false)
@@ -111,6 +113,7 @@ export function Lobby() {
       const profile = await profileRequest
       await sessionRequest
       if (profile?.age_confirmed_at) void loadBalance(profile.id)
+      else if (alive) setBalanceLoading(false)
       if (alive && profile?.age_confirmed_at && new URLSearchParams(window.location.search).has('again')) {
         const choices = JSON.parse(sessionStorage.getItem('mingle-choices') ?? 'null')
         if (choices && [...scenes, ...legacyScenes].some(scene => scene.id === choices.location) && choices.topics?.length) {
@@ -123,8 +126,8 @@ export function Lobby() {
         window.history.replaceState(null, '', '/lobby')
       }
     }
-    void initialize().catch(problem => { if (alive) setError(errorMessage(problem)) })
-      .finally(() => { if (alive) setAuthReady(true) })
+    void initialize().catch(problem => { if (alive) { setError(errorMessage(problem)); setBalanceLoading(false) } })
+      .finally(() => { if (alive) { setAuthReady(true); setInitializing(false) } })
     return () => { alive = false }
   }, [router])
 
@@ -291,7 +294,11 @@ export function Lobby() {
   async function confirmAge() {
     setBusy(true)
     setError('')
-    try { setProfile((await api<{ profile: Profile }>('profile/age', {})).profile) }
+    try {
+      const { profile: confirmed } = await api<{ profile: Profile }>('profile/age', {})
+      setProfile(confirmed)
+      void loadBalance(confirmed.id)
+    }
     catch (problem) { setError(errorMessage(problem)) }
     finally { setBusy(false) }
   }
@@ -412,19 +419,30 @@ export function Lobby() {
     {error && <p role="alert" className="error">{error}</p>}
   </main></div>
 
+  const loadingCharacter = initializing && !profile && !profileError
+
   return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} balanceLoading={balanceLoading} balanceError={balanceError} onRetryBalance={() => profile && loadBalance(profile.id)} /><main className="lobby-layout">
     <section className={'lobby-room scene-' + location} aria-label={`ห้อง${currentScene.name}`}>
       <div className="lobby-room-art" data-home-scene={homeScene} aria-hidden="true" />
+      {loadingCharacter && <>
+        <p className="visually-hidden" role="status">กำลังโหลดตัวละคร…</p>
+        <div className="lobby-room-character" aria-hidden="true">
+          <div className="lobby-character lobby-character-skeleton">
+            <CharacterSkeleton />
+            <div className="lobby-character-label"><Skeleton width={96} height={45} /><Skeleton width={44} height={44} /></div>
+          </div>
+        </div>
+      </>}
       {(hasBackend ? profile !== null : outfit !== null) && (
         <div className="lobby-room-character">
-          <Character lobby name={profile?.alias ?? 'ตัวละครของคุณ'} avatar={profile?.avatar ?? outfit} />
+          <Character lobby skeleton name={profile?.alias ?? 'ตัวละครของคุณ'} avatar={profile?.avatar ?? outfit} />
         </div>
       )}
       <div className="lobby-shortcuts" aria-label="ทางลัด">
         <Link href="/settings?tab=wardrobe" className="shortcut wardrobe-shortcut"><span aria-hidden="true" />ตู้เสื้อผ้า</Link>
         <Link href="/shop" className="shortcut shop-shortcut"><span aria-hidden="true" />ร้านค้า</Link>
       </div>
-      {profile?.age_confirmed_at && (dailyQuest || questLoading || questError) && <aside className="lobby-quest" aria-label="ภารกิจวันนี้">
+      {(profile?.age_confirmed_at || loadingCharacter) && (dailyQuest || questLoading || questError) && <aside className="lobby-quest" aria-label="ภารกิจวันนี้">
         {dailyQuest ? <>
           <h2>ภารกิจวันนี้</h2>
           <strong className="lobby-quest-reward"><span className="quest-coin" aria-hidden="true" />+{dailyQuest.reward}</strong>
@@ -440,7 +458,7 @@ export function Lobby() {
       <h1>หาเรื่องคุยกันไหม</h1>
       <p className="lobby-panel-intro">เลือกเรื่องที่อยากคุยได้เลย</p>
       {!hasBackend && <p className="preview-note">โหมดตัวอย่าง · แสดงฉากและการ์ดโดยใช้ข้อมูลจำลอง</p>}
-      {hasBackend && (profileError || (authReady && !sessionReady && profile) || (authReady && !profile && error)) && <p className="error" role="alert">
+      {hasBackend && (profileError || (!initializing && !sessionReady && profile) || (authReady && !profile && error)) && <p className="error" role="alert">
         {error || 'เตรียมข้อมูลห้องรับรองไม่สำเร็จ'} <button type="button" onClick={() => window.location.reload()}>ลองอีกครั้ง</button>
       </p>}
       <form onSubmit={event => { event.preventDefault(); void join() }}>

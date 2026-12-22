@@ -503,7 +503,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .lobby-room-art[data-home-scene='cafe'] { background-image: url('/assets/my-space/cafe.svg'); }
 .lobby-room-character { position: absolute; left: min(57%, 511px); bottom: 53px; transform: translateX(-50%); }
 .lobby-character { position: relative; display: block; }
-.lobby-character > .buddy-registration { width: 376px; height: 558px; }
+.lobby-character > .buddy-registration, .lobby-character-skeleton { width: 376px; height: 558px; }
 .lobby-character-label { position: absolute; display: flex; gap: 10px; align-items: center; top: -38px; left: calc(50% - 64px); z-index: 2; }
 .lobby-character-label > strong { background: var(--lobby-brown); border: 1.5px solid var(--lobby-brown); border-radius: 999px; color: var(--lobby-cream); padding: 10px 16px; font: 600 20px/22px Mali, sans-serif; white-space: nowrap; }
 .lobby-character.frame-1 .lobby-character-label > strong { box-shadow: 0 0 0 2px #8b69aa; }
@@ -821,7 +821,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .lobby-layout { grid-template-columns: minmax(0, 1fr) minmax(350px, .9fr); }
   .lobby-room { min-height: 730px; }
   .lobby-room-character { bottom: 55px; }
-  .lobby-character > .buddy-registration { width: 260px; height: 420px; }
+  .lobby-character > .buddy-registration, .lobby-character-skeleton { width: 260px; height: 420px; }
   .lobby-topbar { gap: 12px; }
   .lobby-panel { padding-inline: 16px; }
   .lobby-panel .scene-choices { gap: 6px; }
@@ -848,12 +848,14 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .matching-avatar, .found-person { transform: translateX(-50%) scale(.82); transform-origin: center bottom; }
 }
 
+.skeleton { display: block; flex: none; border-radius: 999px; background: #eadcc9; }
+.skeleton-character { display: block; width: 100%; height: 100%; background: url('/assets/skeleton-character.svg') center / auto 100% no-repeat; }
 .question-card-skeleton {
   min-height: 62px;
   border-radius: 12px;
   background: #eadcc9;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .question-card-skeleton { animation: question-card-pulse 1.6s ease-in-out infinite alternate; }
+  .question-card-skeleton, .skeleton, .skeleton-character, .lobby-balance-skeleton, .lobby-quest-skeleton > span { animation: question-card-pulse 1.6s ease-in-out infinite alternate; }
   @keyframes question-card-pulse { to { opacity: .55; } }
 }

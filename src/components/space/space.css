@@ -56,7 +56,7 @@
   font-size: 15px;
   font-weight: 600;
 }
-.space-wallet span {
+.space-wallet i {
   width: 22px;
   height: 22px;
   background: url('/assets/scenes/lobby/balance-coin.svg') center / contain no-repeat;
@@ -160,6 +160,7 @@
   background: var(--space-paper);
 }
 .space-panel h2 { margin: 0; font: 700 32px/44px "Chakra Petch", sans-serif; }
+.space-load-error { display: grid; place-content: center; justify-items: center; gap: 16px; min-height: 745px; }
 .space-profile { position: relative; min-height: 745px; padding: 22px 32px 34px; }
 .space-profile h2 { padding-right: 56px; text-align: center; }
 .space-portrait {

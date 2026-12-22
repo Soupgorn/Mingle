@@ -57,6 +57,8 @@ export function SpaceSkeleton({ tab }: { tab: SpaceTab }) {
       <p className="space-account-subtitle">บัญชี ความเป็นส่วนตัว และความช่วยเหลือ</p>
       <h3>บัญชี</h3>
       <Skeleton width="100%" height={104} radius={16} />
+      <h3>การคุย</h3>
+      <Skeleton width="100%" height={63} radius={16} />
       <h3>ช่วยเหลือ</h3>
       <Skeleton width="100%" height={104} radius={16} />
       <div className="space-account-actions"><Skeleton width="100%" height={59} radius={16} /><Skeleton width="100%" height={22} radius={8} /></div>

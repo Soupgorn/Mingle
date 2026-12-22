@@ -270,19 +270,43 @@
 }
 .space-help summary::-webkit-details-marker { display: none; }
 .space-help > a { display: block; padding-bottom: 10px; }
+.space-account-group > .space-account-switch { gap: 16px; padding-block: 4px; cursor: pointer; }
+.space-account-switch small { display: block; color: var(--space-muted); font: 400 13px/20px Mali, sans-serif; }
+.space-account-switch input {
+  appearance: none;
+  position: relative;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--space-brown);
+  border-radius: 999px;
+  background: var(--space-soft);
+  cursor: pointer;
+}
+.space-account-switch input::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--space-brown);
+  content: "";
+}
+.space-account-switch input:checked { background: var(--space-red); }
+.space-account-switch input:checked::before { background: var(--space-soft); transform: translateX(20px); }
+.space-account-switch input:focus-visible { outline: 3px solid #765318; outline-offset: 3px; }
+.space-account-switch:has(input:disabled), .space-account-switch input:disabled { cursor: default; }
+.space-account-switch input:disabled { opacity: .48; }
+@media (prefers-reduced-motion: no-preference) {
+  .space-account-switch input::before { transition: transform .15s ease; }
+}
 .space-account-unset { color: var(--space-red); font: 400 14px/22px Mali, sans-serif; }
 .space-delete-button { color: var(--space-red); }
 .space-account-actions { display: grid; gap: 14px; margin-top: auto; padding-top: 32px; }
 .space-delete-button { min-height: 22px; padding: 0; border: 0; background: transparent; font: 600 15px/22px Mali, sans-serif; }
-.space-account-preferences {
-  width: min(100%, 1052px);
-  margin: 36px auto 0;
-  padding: 20px 24px;
-  border: 1px solid var(--space-border);
-  border-radius: 16px;
-  background: var(--space-paper);
-}
-.space-account-preferences p { margin-bottom: 0; color: var(--space-muted); font-size: 14px; }
 .space-feedback {
   position: fixed;
   z-index: 4;

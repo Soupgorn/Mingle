@@ -266,6 +266,19 @@ function MySpace() {
             <span>เปลี่ยนรหัสผ่าน</span><span aria-hidden="true">›</span>
           </button>
         </div>
+        {profile && <>
+          <h3>การคุย</h3>
+          <div className="space-account-group">
+            <label className="space-account-switch">
+              <span>
+                <span id="space-ai-label">ใช้ AI ช่วยคิดการ์ดคำถาม</span>
+                <small id="space-ai-note">มีผลตั้งแต่ห้องถัดไป</small>
+              </span>
+              <input type="checkbox" role="switch" aria-labelledby="space-ai-label" aria-describedby="space-ai-note"
+                checked={profile.ai_enabled} disabled={busy} onChange={event => setAi(event.target.checked)} />
+            </label>
+          </div>
+        </>}
         <h3>ช่วยเหลือ</h3>
         <div className="space-account-group">
           <details className="space-help">
@@ -282,11 +295,5 @@ function MySpace() {
 
       {ready && (notice || error) && <p className="space-feedback" role={error ? 'alert' : 'status'}>{error || notice}</p>}
     </main>
-    {tab === 'settings' && profile && <section className="space-account-preferences" aria-label="การตั้งค่าการสนทนา">
-      <label><input type="checkbox" checked={profile.ai_enabled} disabled={busy}
-        onChange={event => setAi(event.target.checked)} /> ใช้ AI ช่วยคิดการ์ดคำถาม</label>
-      <p>การตั้งค่า AI มีผลตั้งแต่ห้องถัดไป</p>
-    </section>}
-    {tab === 'settings' && loading && <section className="space-account-preferences" aria-hidden="true"><Skeleton width={220} height={24} /><Skeleton width={240} height={21} /></section>}
   </div>
 }

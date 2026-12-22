@@ -11,6 +11,9 @@ import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/c
 
 type QueueResult = { status: 'waiting' | 'matched'; roomId?: string }
 type FoundRoom = { id: string; location: string; interests: string[]; a_alias: string; b_alias: string; a_avatar: Avatar | null; b_avatar: Avatar | null }
+// Set to true to let people start group chats again. Anyone already waiting or in a group still gets through.
+const groupChatOpen: boolean = false
+
 type GroupState = { status: 'idle' | 'waiting' | 'matched'; roomId?: string; size?: number; location?: string }
 type DailyQuest = { own: boolean; peer: boolean; complete: boolean; claimed: boolean; reward: number }
 
@@ -480,7 +483,7 @@ export function Lobby() {
           <legend>คุยกี่คน</legend>
           <div className="group-choices">
             <label><input type="radio" name="chat-mode" checked={mode === 'pair'} onChange={() => setMode('pair')} /><span className="lobby-mode-icons" aria-hidden="true"><i /><i /></span>คุย 2 คน</label>
-            <label><input type="radio" name="chat-mode" checked={mode === 'group'} disabled={!hasBackend} onChange={() => setMode('group')} /><span className="lobby-mode-icons" aria-hidden="true"><i /><i /><i /></span>คุยเป็นวง 3–5 คน</label>
+            <label><input type="radio" name="chat-mode" checked={mode === 'group'} disabled={!hasBackend || !groupChatOpen} onChange={() => setMode('group')} /><span className="lobby-mode-icons" aria-hidden="true"><i /><i /><i /></span>คุยเป็นวง 3–5 คน{!groupChatOpen && <span className="lobby-mode-soon">เร็ว ๆ นี้</span>}</label>
           </div>
         </fieldset>
         {mode === 'group' && <fieldset className="lobby-group-size" disabled={groupWaiting || busy}>

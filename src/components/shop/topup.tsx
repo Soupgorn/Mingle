@@ -1,5 +1,6 @@
 'use client'
 
+import { Skeleton } from '../skeleton'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { TopBar } from '../entry/visuals'
@@ -98,7 +99,7 @@ export function Topup() {
     <main className="fig-topup-stage">
       <div className="fig-topup-balance" aria-live="polite">
         <span>เหรียญที่มี:</span>
-        <strong><img src="/assets/topup/coin-large.svg" width={43} height={43} alt="" />{formattedBalance}</strong>
+        <strong><img src="/assets/topup/coin-large.svg" width={43} height={43} alt="" />{loading ? <Skeleton width={72} height={24} /> : formattedBalance}</strong>
       </div>
       <aside className="fig-topup-mascots" aria-hidden="true">
         <img src="/assets/topup/mascot-heart.png" alt="" />
@@ -110,7 +111,12 @@ export function Topup() {
       {checkoutPending && !sessionId && <p className="topup-pending" role="status">กลับจากหน้าชำระเงินแล้ว แต่ไม่พบรหัสรายการสำหรับตรวจสอบสถานะ กรุณาลองโหลดหน้านี้อีกครั้ง</p>}
       {checkoutPaid && <p className="topup-pending" role="status">รับเหรียญเรียบร้อยแล้ว ยอดเหรียญของคุณอัปเดตแล้ว</p>}
       {pollTimedOut && checkoutPending && sessionId && <button type="button" onClick={() => { setPollTimedOut(false); setPollRetry(value => value + 1) }}>ตรวจสอบอีกครั้ง</button>}
-      {loading && <p className="shop-message" role="status">กำลังโหลดแพ็กเหรียญ…</p>}
+      {loading && <>
+        <p className="visually-hidden" role="status">กำลังโหลดแพ็กเหรียญ…</p>
+        <div className="fig-topup-packs" aria-hidden="true">{[0, 1, 2].map(slot => <span key={slot} className="fig-topup-pack">
+          <Skeleton width={26} height={26} /><Skeleton width={110} height={18} /><Skeleton className="fig-topup-price-skeleton" width={56} height={20} />
+        </span>)}</div>
+      </>}
       {!loading && error && <div className="shop-message shop-error" role="alert"><p>{error}</p><button type="button" onClick={() => window.location.reload()}>ลองอีกครั้ง</button></div>}
         {!loading && packs.length > 0 && <fieldset className="fig-topup-packs" disabled={busy || checkoutPending}>
           <legend className="visually-hidden">เลือกแพ็กเหรียญ</legend>

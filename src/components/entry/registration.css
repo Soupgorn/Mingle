@@ -1,15 +1,18 @@
+/* --vw and --vh are 1% of the window in this page's own zoomed pixels (--page-fit in globals.css), so sizes built on them match the 1440 x 900 design at any window size. */
 .registration-room {
+  --vw: calc(1vw / var(--page-fit, 1));
+  --vh: calc(1vh / var(--page-fit, 1));
   --registration-ink: #493425;
   --registration-muted: #735843;
   --registration-paper: #fff9ec;
   --registration-border: #c6a889;
   --registration-red: #a63e36;
-  --registration-art-size: clamp(275px, min(51vw, 55vh), 500px);
+  --registration-art-size: clamp(275px, min(calc(51 * var(--vw)), calc(55 * var(--vh))), 500px);
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr;
-  min-height: max(530px, 100svh);
+  min-height: max(530px, calc(100 * var(--vh)));
   overflow: clip;
   background: repeating-linear-gradient(90deg, #fff3dd 0 26px, #f5e0c1 26px 47px);
   color: var(--registration-ink);
@@ -55,16 +58,16 @@
   position: absolute;
   z-index: -1;
   display: grid;
-  gap: clamp(12px, 3vh, 29px);
+  gap: clamp(12px, calc(3 * var(--vh)), 29px);
   top: 19%;
   right: 17.7%;
-  width: clamp(36px, 7vw, 103px);
+  width: clamp(36px, calc(7 * var(--vw)), 103px);
   pointer-events: none;
 }
 
 .registration-shelves i {
   display: block;
-  height: clamp(18px, 3vw, 37px);
+  height: clamp(18px, calc(3 * var(--vw)), 37px);
   border-bottom: 4px solid #8c6448;
   border-radius: 3px;
   background:
@@ -81,8 +84,8 @@
   z-index: -1;
   left: 8%;
   bottom: 4.5%;
-  width: clamp(39px, 7vw, 87px);
-  height: clamp(30px, 6vh, 58px);
+  width: clamp(39px, calc(7 * var(--vw)), 87px);
+  height: clamp(30px, calc(6 * var(--vh)), 58px);
   border: 2px solid #926649;
   border-radius: 4px 4px 15px 15px;
   background: repeating-linear-gradient(0deg, #c18860 0 3px, #d5a16f 3px 8px);
@@ -105,8 +108,8 @@
   z-index: -1;
   right: 5%;
   bottom: 4.5%;
-  width: clamp(22px, 3.2vw, 48px);
-  height: clamp(21px, 4.5vh, 42px);
+  width: clamp(22px, calc(3.2 * var(--vw)), 48px);
+  height: clamp(21px, calc(4.5 * var(--vh)), 42px);
   border: 2px solid #926649;
   border-radius: 3px 3px 9px 9px;
   background: #be8360;
@@ -118,7 +121,7 @@
   bottom: 100%;
   left: 42%;
   width: 20%;
-  height: clamp(19px, 4.6vh, 46px);
+  height: clamp(19px, calc(4.6 * var(--vh)), 46px);
   border-radius: 100% 0 100% 0;
   background: #69895c;
   transform-origin: bottom;
@@ -148,7 +151,7 @@
 }
 
 .registration-brand {
-  font: 700 clamp(1.45rem, 2.4vw, 2rem)/1 Kanit, Tahoma, sans-serif;
+  font: 700 clamp(1.45rem, calc(2.4 * var(--vw)), 2rem)/1 Kanit, Tahoma, sans-serif;
   text-decoration: none;
   color: var(--registration-ink);
 }
@@ -173,7 +176,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   margin: 0 auto;
-  padding-bottom: clamp(52px, 7vh, 74px);
+  padding-bottom: clamp(52px, calc(7 * var(--vh)), 74px);
 }
 
 .registration-room--dressing .registration-layout {
@@ -200,7 +203,7 @@
 
 .registration-room--dressing .registration-stage-heading,
 .registration-room--dressing .registration-dressed {
-  margin-inline-start: min(20vw, 255px);
+  margin-inline-start: min(calc(20 * var(--vw)), 255px);
 }
 
 .registration-stage-heading h1,
@@ -212,7 +215,7 @@
 }
 
 .registration-stage-heading h1 {
-  font-size: clamp(1.45rem, 3vw, 2.5rem);
+  font-size: clamp(1.45rem, calc(3 * var(--vw)), 2.5rem);
 }
 
 .registration-stage-heading h1:focus {
@@ -273,7 +276,7 @@
   align-items: end;
   justify-content: center;
   width: 100%;
-  gap: clamp(8px, 2.6vw, 38px);
+  gap: clamp(8px, calc(2.6 * var(--vw)), 38px);
   margin: 0;
   border: 0;
   padding: 0;
@@ -348,7 +351,7 @@
 
 .registration-next {
   position: absolute;
-  right: clamp(22px, 8vw, 145px);
+  right: clamp(22px, calc(8 * var(--vw)), 145px);
   bottom: 16px;
 }
 
@@ -359,7 +362,7 @@
   gap: 8px;
   z-index: 1;
   min-width: 0;
-  padding: clamp(14px, 2.3vw, 31px);
+  padding: clamp(14px, calc(2.3 * var(--vw)), 31px);
   margin-block: 12px 0;
   border: 1px solid var(--registration-border);
   border-radius: 19px;
@@ -368,7 +371,7 @@
 }
 
 .registration-wardrobe h2 {
-  font-size: clamp(1.25rem, 2.5vw, 2rem);
+  font-size: clamp(1.25rem, calc(2.5 * var(--vw)), 2rem);
 }
 
 .registration-wardrobe > p {
@@ -428,7 +431,7 @@
   place-items: center;
   object-fit: contain;
   width: min(100%, 52px);
-  height: clamp(31px, 5.4vh, 49px);
+  height: clamp(31px, calc(5.4 * var(--vh)), 49px);
   font-size: 1.4rem;
   font-weight: 600;
 }
@@ -486,7 +489,7 @@
   max-height: calc(100% - 32px);
   border: 1px solid var(--registration-border);
   border-radius: 18px;
-  padding: clamp(20px, 4vh, 31px);
+  padding: clamp(20px, calc(4 * var(--vh)), 31px);
   color: var(--registration-ink);
   background: var(--registration-paper);
   box-shadow: 0 10px 38px #4026174d;
@@ -547,7 +550,7 @@
   display: grid;
   grid-template-columns: minmax(150px, .75fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(12px, 4vw, 40px);
+  gap: clamp(12px, calc(4 * var(--vw)), 40px);
   padding-top: 24px;
 }
 
@@ -589,7 +592,7 @@
 }
 
 .registration-dialog h1 {
-  font-size: clamp(1.32rem, 3vw, 1.68rem);
+  font-size: clamp(1.32rem, calc(3 * var(--vw)), 1.68rem);
 }
 
 .registration-portrait {
@@ -668,7 +671,7 @@
 @media (max-width: 1000px) {
   .registration-room--dressing .registration-stage-heading,
   .registration-room--dressing .registration-dressed {
-    margin-inline-start: min(13vw, 120px);
+    margin-inline-start: min(calc(13 * var(--vw)), 120px);
   }
   .registration-room--dressing .registration-curtain {
     left: 2%;
@@ -684,7 +687,7 @@
   .registration-welcome-content section { padding: 9px; }
 }
 
-@media (max-height: 620px) {
+@media (max-height: 620px) and (max-width: 1000px) {
   .registration-options {
     gap: 5px;
   }

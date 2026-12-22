@@ -243,7 +243,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .device-notice { max-width: 560px; margin: auto; }
 .device-notice h1 { line-height: 1.14; text-wrap: balance; }
 .device-notice p { max-width: 38ch; line-height: 1.65; }
-.group-choices, .group-member-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.group-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .group-choices label {
   display: inline-flex;
   align-items: center;
@@ -252,79 +252,6 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   padding-inline: 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-}
-.group-room {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
-}
-.group-room-header, .group-composer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.group-room-header { justify-content: space-between; }
-.group-room button, .group-composer input, .group-dialog select { min-height: 44px; }
-.group-log {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 200px;
-  height: clamp(200px, 52dvh, 560px);
-  margin-block: 16px;
-  padding: 12px;
-  overflow-y: auto;
-  list-style: none;
-  background: var(--lavender);
-  border-radius: 12px;
-}
-.group-log li {
-  align-self: flex-start;
-  max-inline-size: 90%;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: var(--paper);
-  overflow-wrap: anywhere;
-}
-.group-log .group-own-message { align-self: flex-end; background: var(--mint); }
-.group-log p { white-space: pre-wrap; }
-.group-quest, .icebreaker-panel { display: grid; gap: 10px; margin-block: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #f2eafa; }
-.group-quest > header, .icebreaker-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.group-quest h2, .icebreaker-panel h2 { margin: 0; font-size: 1.15rem; }
-.group-quest header > strong { white-space: nowrap; color: #684698; }
-.group-quest progress { width: 100%; height: 12px; accent-color: #684698; }
-.group-quest button, .icebreaker-panel button { min-height: 44px; }
-.icebreaker-panel { background: #f2f7ed; }
-.icebreaker-panel ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.icebreaker-panel li article { display: grid; align-content: space-between; gap: 12px; min-height: 140px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
-.icebreaker-panel li p { overflow-wrap: anywhere; }
-.icebreaker-note, .icebreaker-message-tag { color: #625270; font-size: .82rem; }
-.icebreaker-message-tag { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 999px; background: #e9ddfa; }
-.group-composer input { flex: 1 1 11rem; min-width: 0; padding: 6px 10px; }
-.group-members ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
-  gap: 12px;
-  margin-block: 12px 0;
-  padding: 0;
-  list-style: none;
-}
-.group-members li {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  text-align: center;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow-wrap: anywhere;
-}
-.group-member-actions { justify-content: center; }
-.group-dialog { inline-size: min(100% - 32px, 490px); }
-@media (max-width: 950px) {
-  .group-room { grid-template-columns: minmax(0, 1fr); }
 }
 .daily-quest { display: grid; gap: 10px; margin: 0 0 22px; padding: 17px; border: 1px solid #d9cce2; border-radius: 16px; background: #f2eafa; color: var(--ink); }
 .daily-quest-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -406,6 +333,17 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .conversation { min-height: 500px; }
 }
 
+/* Lobby, shop and My Space frames are 1440 x 900. Shrink (never enlarge) to fit smaller desktop windows.
+   tan(atan2()) turns the length ratio into the plain number zoom needs. */
+@media (min-width: 1001px) {
+  .lobby-screen, .shop-page, .my-space, .chat-flow-page, .fig-topup, .registration-room {
+    --page-fit: min(1, tan(atan2(100vw, 1440px)), max(.7, tan(atan2(100vh, 900px))));
+    zoom: var(--page-fit);
+  }
+  /* The zoomed lobby is always laid out at 1440px or wider, so keep the four scenes in one row. */
+  .lobby-panel .scene-choices { grid-template-columns: repeat(4, 1fr); }
+}
+
 /* Lobby frame 152:44. Scene illustration and avatar share the same stage. */
 .lobby-screen {
   --lobby-cream: #fff3e0;
@@ -417,7 +355,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   --lobby-border: #ddcdb9;
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--page-fit, 1));
   color: var(--lobby-brown);
   background: var(--lobby-cream);
   font-family: Mali, "Noto Sans Thai", Tahoma, sans-serif;
@@ -492,7 +430,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .lobby-room-art[data-home-scene='cafe'] { background-image: url('/assets/my-space/cafe.svg'); }
 .lobby-room-character { position: absolute; left: min(57%, 511px); bottom: 53px; transform: translateX(-50%); }
 .lobby-character { position: relative; display: block; }
-.lobby-character > .buddy-registration { width: 376px; height: 558px; }
+.lobby-character > .buddy-registration, .lobby-character-skeleton { width: 376px; height: 558px; }
 .lobby-character-label { position: absolute; display: flex; gap: 10px; align-items: center; top: -38px; left: calc(50% - 64px); z-index: 2; }
 .lobby-character-label > strong { background: var(--lobby-brown); border: 1.5px solid var(--lobby-brown); border-radius: 999px; color: var(--lobby-cream); padding: 10px 16px; font: 600 20px/22px Mali, sans-serif; white-space: nowrap; }
 .lobby-character.frame-1 .lobby-character-label > strong { box-shadow: 0 0 0 2px #8b69aa; }
@@ -539,6 +477,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .lobby-panel .group-choices { gap: 8px; }
 .lobby-panel .group-choices label { min-height: 44px; flex: 1 1 0; border-color: var(--lobby-border); border-radius: 14px; background: var(--lobby-soft); }
 .lobby-panel .lobby-mode label { position: relative; flex-direction: column; align-items: flex-start; justify-content: center; padding: 12px; gap: 4px; min-height: 78px; font: 600 15px/22px Mali, sans-serif; cursor: pointer; }
+.lobby-mode-soon { position: absolute; top: 10px; right: 10px; padding: 1px 8px; border-radius: 999px; color: var(--lobby-cream); background: var(--lobby-brown); font: 500 12px/18px Mali, sans-serif; }
 .lobby-mode-icons { display: flex; gap: 8px; }
 .lobby-mode-icons i { width: 24px; height: 24px; background: url('/assets/scenes/lobby/person.svg') center / contain no-repeat; }
 .topic-option { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 8px 13px; border: 1px solid var(--lobby-border); border-radius: 999px; background: var(--lobby-soft); font: 500 15px/22px Mali, sans-serif; cursor: pointer; }
@@ -547,6 +486,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .lobby-panel .lobby-mode label:has(input:checked) { border-color: var(--lobby-brown); background: var(--lobby-selected); box-shadow: inset 0 0 0 1px var(--lobby-brown); }
 .topic-option:has(input:focus-visible), .lobby-panel .lobby-mode label:has(input:focus-visible) { outline: 3px solid #604317; outline-offset: 3px; }
 .topic-option:has(input:disabled), .lobby-mode label:has(input:disabled) { opacity: .62; cursor: default; }
+.lobby-panel .lobby-mode label:has(.lobby-mode-soon) { cursor: not-allowed; }
 .lobby-panel .scene-choices { gap: 12px; }
 .lobby-panel .scene-choices label { min-width: 0; }
 .lobby-panel .scene-choice { align-content: center; min-height: 119px; padding: 8px 2px; gap: 3px; border: 2px solid #120e0b; border-radius: 14px; background: var(--lobby-soft); color: var(--lobby-brown); font: 600 15px/20px Mali, sans-serif; }
@@ -568,7 +508,8 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .lobby-panel .error { color: #9b2d26; }
 .lobby-screen .standalone { color: var(--lobby-brown); background: var(--lobby-soft); border-color: var(--lobby-border); }
 .lobby-screen :focus-visible { outline: 3px solid #765318; outline-offset: 3px; }
-.lobby-footer { padding: 14px 37px; text-align: end; background: #f3dbc0; color: #4b3427; font: 500 13px/20px Mali, sans-serif; }
+/* Sits in the 32px bottom padding of .lobby-screen, so it adds no page height. */
+.lobby-footer { position: absolute; inset: auto 0 0; padding: 6px 37px; text-align: end; background: #f3dbc0; color: #4b3427; font: 500 13px/20px Mali, sans-serif; }
 .chat-flow-page {
   --chat-cream: #fff3e0;
   --chat-soft: #fffaf2;
@@ -581,7 +522,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   --chat-yellow: #ffbf01;
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--page-fit, 1));
   overflow-x: auto;
   overflow-y: auto;
   color: var(--chat-brown);
@@ -597,8 +538,8 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   background:
     repeating-linear-gradient(90deg, transparent 0 22px, #f8e4c8 22px 44px) 0 0 / auto 62.4% repeat-x,
     linear-gradient(#fff5e5, #fff5e5) 0 0 / 100% 62.4% no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 42px, #cfa276 42px 44px) 0 62.4% / 100% 37.6% repeat-y,
-    linear-gradient(#e7bd96, #e7bd96) 0 62.4% / 100% 37.6% no-repeat;
+    repeating-linear-gradient(180deg, transparent 0 42px, #cfa276 42px 44px) 0 100% / 100% 37.6% no-repeat,
+    linear-gradient(#e7bd96, #e7bd96) 0 100% / 100% 37.6% no-repeat;
 }
 .chat-flow-page > .chat-topbar, .chat-flow-stage { position: relative; z-index: 1; width: min(1376px, calc(100% - 64px)); margin-inline: auto; }
 .chat-flow-page > .chat-topbar { height: 56px; min-height: 56px; margin-top: 16px; padding: 0; gap: 24px; color: var(--chat-brown); }
@@ -608,12 +549,11 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-flow-page .lobby-balance { color: var(--chat-brown); border-color: var(--chat-border); }
 .chat-flow-stage { display: grid; grid-template-columns: minmax(0, 800fr) minmax(0, 552fr); gap: 24px; margin-top: 16px; min-height: 780px; }
 .matching-scene, .found-scene { position: relative; display: flex; align-items: end; justify-content: center; height: 780px; overflow: hidden; border: 2px solid var(--chat-brown); border-radius: 24px; background: var(--chat-soft); }
-.matching-cafe-art, .found-scene-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
-.matching-avatar { position: absolute; z-index: 1; left: 78.5%; transform: translateX(-50%); bottom: 30px; width: 300px; height: 450px; }
+.matching-cafe-art, .found-scene-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Same 2:3 box for both bodies: their art has equal margins, so they stand equally tall on one floor line (Figma frames 10 and 11). */
+.matching-avatar { position: absolute; z-index: 1; left: 78.5%; transform: translateX(-50%); bottom: 53px; width: 300px; height: 450px; }
 .matching-avatar > .character { position: relative; width: 100%; height: 100%; }
 .matching-avatar .buddy-registration { width: 300px; height: 450px; }
-.matching-avatar.avatar-female { bottom: 53px; width: 430px; height: 430px; }
-.matching-avatar.avatar-female .buddy-registration { width: 430px; height: 430px; }
 .matching-avatar .character > strong { position: absolute; z-index: 2; top: -25px; left: 50%; transform: translateX(-50%); }
 .empty-seat { position: absolute; z-index: 1; left: 23%; transform: translateX(-50%); bottom: 59px; display: grid; justify-items: center; gap: 28px; width: 200px; color: var(--chat-muted); font-size: 13px; }
 .empty-seat > strong { display: grid; place-items: center; width: 135px; height: 35px; border: 1px solid var(--chat-border); border-radius: 999px; background: var(--chat-soft); font-weight: 500; }
@@ -647,24 +587,22 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .matching-notice { margin-top: 10px; color: var(--chat-muted); text-align: center; }
 .matching-other-scenes { align-self: center; border: 0; color: var(--chat-muted); background: transparent; text-decoration: underline; }
 .found-scene { display: block; }
-.found-scene-art { background: url('/assets/chat/cafe-scene.svg') center / 100% 100% no-repeat; }
-.found-person { position: absolute; z-index: 1; bottom: 53px; }
-.found-peer { left: 26%; transform: translateX(-50%); bottom: 63px; width: 430px; height: 430px; }
-.found-mine { left: 77%; transform: translateX(-50%); width: 300px; height: 450px; }
-.found-peer .character, .found-mine .character { position: relative; width: 100%; height: 100%; }
-.found-peer .buddy-registration { width: 430px; height: 430px; }
-.found-mine .buddy-registration { width: 300px; height: 450px; }
-.found-person.avatar-male .buddy-registration { width: 300px; height: 450px; }
-.found-person.avatar-male.found-peer { bottom: 53px; }
-.found-person.avatar-female.found-mine { left: 77%; transform: translateX(-50%); bottom: 63px; width: 430px; height: 430px; }
-.found-person.avatar-female.found-mine .buddy-registration { width: 430px; height: 430px; }
+.found-scene-art { background: url('/assets/chat/cafe-scene.svg') center / cover no-repeat; }
+.found-person { position: absolute; z-index: 1; bottom: 53px; width: 300px; height: 450px; transform: translateX(-50%); }
+.found-peer { left: 29.4%; }
+.found-mine { left: 78%; }
+.found-person .character { position: relative; width: 100%; height: 100%; }
+.found-person .buddy-registration { width: 300px; height: 450px; }
 .found-person .character > strong { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
-.found-arrival { position: absolute; z-index: 2; left: 298px; top: 150px; padding: 14px 18px; border: 2px solid var(--chat-brown); border-radius: 20px; background: var(--chat-yellow); font: 600 22px/30px "Chakra Petch", Mali, sans-serif; }
+.found-arrival { position: absolute; z-index: 2; left: 50%; top: 150px; transform: translateX(-50%); white-space: nowrap; padding: 14px 18px; border: 2px solid var(--chat-brown); border-radius: 20px; background: var(--chat-yellow); font: 600 22px/30px "Chakra Petch", Mali, sans-serif; }
 .found-panel { padding: 40px 34px; }
 .found-panel h1 { margin-top: 14px; }
 .found-partner { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: center; margin-top: 28px; padding: 18px; border: 2px solid var(--chat-brown); border-radius: 20px; background: var(--chat-lyel); }
 .found-thumb { grid-row: span 2; display: grid; place-items: center; width: 72px; height: 72px; overflow: hidden; border: 1.5px solid var(--chat-brown); border-radius: 50%; background: var(--chat-cream); }
-.found-thumb .character .buddy { width: 52px; height: 64px; }
+/* Round thumbnails crop to the face; the text hats need a size of their own there or they cover it. */
+.found-thumb .character, .chat-thumb-wrap .character { position: relative; width: 100%; height: 100%; }
+.found-thumb .character .buddy { position: absolute; left: 50%; top: -3px; width: 130px; height: 195px; transform: translateX(-50%); }
+.found-thumb .buddy-hat { font-size: 22px; }
 .found-thumb .character > strong { display: none; }
 .found-partner > strong { font: 600 24px/30px "Chakra Petch", Mali, sans-serif; }
 .found-interest { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -688,7 +626,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .room-person.avatar-female { bottom: 82px; }
 .room-person.avatar-female .buddy-registration { width: 430px; height: 430px; }
 /* Square buddy boxes (430px) are wider in proportion than the 2:3 boxes the 36% rule is tuned for; use the shop's head ratio (24% wide, 36.7% from left). */
-.matching-avatar.avatar-female .buddy-hat-art, .found-peer .buddy-hat-art, .found-person.avatar-female.found-mine .buddy-hat-art, .room-person.avatar-female .buddy-hat-art { width: 24%; left: 36.7%; }
+.room-person.avatar-female .buddy-hat-art { width: 24%; left: 36.7%; }
 .room-person.avatar-male .buddy-registration { width: 300px; height: 450px; }
 .room-name-tag { position: absolute; z-index: 3; top: -28px; left: 50%; width: max-content; max-width: 220px; padding: 7px 16px; border-radius: 999px; color: var(--chat-soft); background: var(--chat-brown); transform: translateX(-50%); white-space: nowrap; }
 .room-partner .room-name-tag { border: 1.5px solid var(--chat-brown); color: var(--chat-brown); background: var(--chat-soft); }
@@ -724,7 +662,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-message-row { display: flex; align-items: end; gap: 8px; max-width: 100%; }
 .chat-message-row.mine { justify-content: end; }.chat-message-row.other { justify-content: start; }
 .chat-thumb-wrap { flex: 0 0 40px; width: 40px; height: 40px; overflow: hidden; border: 1.5px solid var(--chat-brown); border-radius: 50%; background: var(--chat-lyel); }
-.chat-thumb-wrap .character { width: 100%; height: 100%; overflow: hidden; }.chat-thumb-wrap .buddy { width: 40px; height: 56px; }.chat-thumb-wrap .character > strong { display: none; }
+.chat-thumb-wrap .buddy { position: absolute; left: 50%; top: -2px; width: 72px; height: 108px; transform: translateX(-50%); }.chat-thumb-wrap .buddy-hat { font-size: 12px; }.chat-thumb-wrap .character > strong { display: none; }
 .chat-bubble-wrap { display: grid; gap: 2px; max-width: min(82%, 330px); }
 .chat-bubble-wrap > small { color: var(--chat-muted); font: 400 12px/18px Mali, sans-serif; }
 .chat-message-bubble { padding: 10px 14px; border: 1.5px solid var(--chat-border); border-radius: 18px 18px 18px 6px; background: var(--chat-cream); overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -758,7 +696,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .question-ticket-list button > span { position: relative; z-index: 1; font: 400 15px/22px Mali, sans-serif; }
 .question-ticket-list button.selected > span:last-child { color: var(--chat-cream); font-weight: 600; }
 .ticket-question-mark { position: absolute !important; left: 22px; color: var(--chat-red); font: 700 24px/32px "Chakra Petch", sans-serif !important; }
-.question-ticket-list button.selected .ticket-question-mark { color: var(--chat-cream); }
+.question-ticket-list button.selected .ticket-question-mark { color: var(--chat-red); }
 .question-hint { display: flex; align-items: center; justify-content: center; margin-top: auto; min-height: 153px; }
 .question-hint img { width: 431px; max-width: 100%; height: 153px; object-fit: contain; }
 .question-actions { display: flex; gap: 10px; margin-top: 12px; }.question-actions .chat-button-secondary { flex: 0 0 128px; }
@@ -777,14 +715,70 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .safety-shield { flex: 0 0 48px; width: 48px; height: 56px; }
 .safety-accept { width: 260px; min-height: 58px; margin-top: 0; padding: 14px 30px 14px 40px; border: 0; border-radius: 999px; color: var(--chat-cream); background: var(--chat-brown); font: 600 20px/30px Mali, sans-serif; }
 .safety-floor { position: absolute; inset: auto 0 0; width: 100%; height: 56px; }
-@media (max-width: 1360px) {
+.group-bar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: flex-start; gap: 14px; }
+.group-size { padding: 10px 14px; border: 1.5px solid var(--chat-brown); border-radius: 14px; background: var(--chat-lyel); font-weight: 600; white-space: nowrap; }
+.group-quest { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-width: 0; min-height: 82px; padding: 12px 16px; border: 1.5px solid var(--chat-brown); border-radius: 16px; background: var(--chat-soft); }
+.group-quest h2 { margin: 0; font: 600 15px/22px Mali, sans-serif; }
+.group-quest p { color: var(--chat-muted); font-size: 13px; line-height: 18px; }
+.group-quest > strong { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.group-quest button { min-height: 40px; padding: 8px 14px; border: 1.5px solid var(--chat-brown); border-radius: 14px; background: var(--chat-yellow); font: 600 13px/20px Mali, sans-serif; }
+.group-quest progress { width: 100%; height: 8px; overflow: hidden; border: 0; border-radius: 999px; background: #f3e2cb; appearance: none; }
+.group-quest progress::-webkit-progress-bar { background: #f3e2cb; }
+.group-quest progress::-webkit-progress-value { border-radius: 999px; background: var(--chat-red); }
+.group-quest progress::-moz-progress-bar { border-radius: 999px; background: var(--chat-red); }
+.group-leave { min-height: 46px; border: 2px solid var(--chat-red); border-radius: 12px; color: var(--chat-red); background: var(--chat-soft); white-space: nowrap; }
+.group-people { --person: 295px; --step: 255px; position: absolute; inset: auto 0 58px; display: flex; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.group-people.of-4 { --person: 265px; --step: 196px; }
+.group-people.of-5 { --person: 230px; --step: 158px; }
+/* Each person takes one step of the row; the art is wider than that and overflows evenly on both sides. */
+.group-person { position: relative; flex: 0 0 var(--step); height: calc(var(--person) * 1.5); }
+.group-people:not(.of-3) .group-person:nth-child(even) { transform: translateY(24px); }
+.group-person > button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 24px; background: none; }
+.group-person .character { position: absolute; inset: 0; pointer-events: none; }
+.group-person .character > strong { display: none; }
+.group-person .buddy-registration { position: absolute; left: 50%; bottom: 0; width: var(--person); height: calc(var(--person) * 1.5); transform: translateX(-50%); }
+.group-person .room-name-tag { top: -30px; max-width: var(--step); overflow: hidden; padding: 6px 14px; border: 1.5px solid var(--chat-brown); color: var(--chat-brown); background: var(--chat-soft); font-weight: 500; text-overflow: ellipsis; }
+.group-person.is-self .room-name-tag { color: var(--chat-soft); background: var(--chat-brown); }
+button.chat-thumb-wrap { position: relative; min-height: 0; padding: 0; }
+.chat-thumb-wrap.is-empty { height: 0; border: 0; }
+/* The ticket picture has a fixed shape, so a long question would run past it; this one grows with the text. */
+.group-ticket { min-height: 88px; border: 1.5px solid var(--chat-brown); border-radius: 14px; background: linear-gradient(90deg, var(--chat-lyel) 82px, var(--chat-red) 82px); }
+.group-ticket .chat-ticket-mascot { flex: none; }
+.chat-bubble-wrap:has(.group-ticket) { max-width: calc(100% - 96px); }
+.group-ticket-list { overflow-y: auto; }
+.group-card-note { color: var(--chat-muted); font-size: 12px; line-height: 18px; text-align: center; }
+/* Popups from Figma frames 16 and 17. */
+.chat-modal { width: 460px; max-width: calc(100vw - 30px); max-height: calc(100dvh / var(--page-fit, 1) - 30px); padding: 32px; border: 2px solid var(--chat-brown); border-radius: 24px; color: var(--chat-brown); background: var(--chat-soft); box-shadow: 0 8px 24px #4a332640; font: 400 15px/24px Mali, "Noto Sans Thai", sans-serif; }
+.chat-modal::backdrop { background: #4b342780; }
+.chat-modal[open] { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.chat-modal > img { flex: none; }
+.chat-modal h2 { margin: 0; font: 700 28px/39px "Chakra Petch", Mali, sans-serif; text-align: center; overflow-wrap: anywhere; }
+.chat-modal p { color: var(--chat-muted); text-align: center; }
+.chat-modal .chat-error { color: #b5302f; }
+.chat-modal-actions { display: flex; gap: 12px; width: 100%; }
+.chat-modal-actions button { flex: 1 1 0; min-height: 59px; padding: 16px 24px; border: 1.5px solid var(--chat-brown); border-radius: 16px; color: var(--chat-brown); background: var(--chat-soft); font: 600 16px/24px Mali, sans-serif; }
+.chat-modal-actions .modal-red { border-color: var(--chat-red); color: var(--chat-soft); background: var(--chat-red); }
+.chat-modal-actions .modal-outline-red { border-color: var(--chat-red); color: var(--chat-red); }
+.profile-modal { width: 500px; }
+.profile-modal h2 { font-size: 32px; line-height: 44px; }
+.chat-modal-close { align-self: flex-end; min-height: 35px; padding: 6px 12px; border: 1.5px solid var(--chat-border); border-radius: 999px; color: var(--chat-brown); background: transparent; font: 600 14px/20px Mali, sans-serif; }
+.profile-thumb { position: relative; flex: none; width: 112px; height: 112px; overflow: hidden; border: 1.5px solid var(--chat-brown); border-radius: 50%; background: var(--chat-lyel); }
+.profile-thumb .character { position: relative; width: 100%; height: 100%; }
+.profile-thumb .character > strong { display: none; }
+.profile-thumb .buddy { position: absolute; left: 50%; top: -10px; width: 192px; height: 288px; transform: translateX(-50%); }
+.profile-thumb .buddy-hat { font-size: 32px; }
+.chat-modal .chat-modal-note { font-size: 13px; line-height: 20px; }
+.chat-modal form { display: grid; gap: 10px; width: 100%; }
+.chat-modal select, .chat-modal textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--chat-brown); border-radius: 14px; color: var(--chat-brown); background: var(--chat-cream); font: inherit; }
+/* Above 1000px the page is zoomed to fit and always laid out at 1440px or wider, so these are for smaller windows only. */
+@media (max-width: 1000px) {
   .chat-flow-page > .chat-topbar, .chat-flow-stage { width: calc(100% - 40px); }
   .chat-flow-stage { grid-template-columns: minmax(0, 1.45fr) minmax(480px, 1fr); gap: 18px; }
   .chat-panel-conversation, .chat-panel-questions { padding-inline: 26px; }
   .chat-panel-tools { gap: 5px; }
   .chat-panel-heading h1 { font-size: 28px; }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1000px) {
   .chat-flow-stage { width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr); }
   .room-scene, .matching-scene, .found-scene { height: 620px; }
   .chat-panel, .matching-panel, .found-panel { height: 780px; }
@@ -799,7 +793,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-stage.scene-beach .scene-label::before { content: "ชายหาด · ผ่อนคลาย"; }
 .chat-stage.scene-library .scene-label::before { content: "ห้องสมุด · เงียบสงบ"; }
 .chat-stage.scene-rooftop .scene-label::before { content: "ดาดฟ้า · ชมแสงเมือง"; }
-@media (max-width: 1220px) {
+@media (max-width: 1000px) {
   .lobby-room-art { left: 0; background-size: min(100%, 801.25px) auto; background-position: center 300px; }
   .lobby-room-character { left: 51%; }
   .lobby-quest { left: 0; }
@@ -809,7 +803,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .lobby-layout { grid-template-columns: minmax(0, 1fr) minmax(350px, .9fr); }
   .lobby-room { min-height: 730px; }
   .lobby-room-character { bottom: 55px; }
-  .lobby-character > .buddy-registration { width: 260px; height: 420px; }
+  .lobby-character > .buddy-registration, .lobby-character-skeleton { width: 260px; height: 420px; }
   .lobby-topbar { gap: 12px; }
   .lobby-panel { padding-inline: 16px; }
   .lobby-panel .scene-choices { gap: 6px; }
@@ -824,7 +818,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .lobby-panel { margin-top: 0; }
 }
 
-@media (max-height: 870px) {
+@media (max-height: 870px) and (max-width: 1000px) {
   .matching-stage, .found-stage { min-height: 0; }
   .matching-scene, .found-scene, .matching-panel, .found-panel {
     height: max(610px, calc(100dvh - 104px));
@@ -836,12 +830,14 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .matching-avatar, .found-person { transform: translateX(-50%) scale(.82); transform-origin: center bottom; }
 }
 
+.skeleton { display: block; flex: none; border-radius: 999px; background: #eadcc9; }
+.skeleton-character { display: block; width: 100%; height: 100%; background: url('/assets/skeleton-character.svg') center / auto 100% no-repeat; }
 .question-card-skeleton {
   min-height: 62px;
   border-radius: 12px;
   background: #eadcc9;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .question-card-skeleton { animation: question-card-pulse 1.6s ease-in-out infinite alternate; }
+  .question-card-skeleton, .skeleton, .skeleton-character, .lobby-balance-skeleton, .lobby-quest-skeleton > span { animation: question-card-pulse 1.6s ease-in-out infinite alternate; }
   @keyframes question-card-pulse { to { opacity: .55; } }
 }

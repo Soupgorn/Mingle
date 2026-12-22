@@ -1,4 +1,8 @@
+'use client'
+
 import Link from 'next/link'
+import { useState } from 'react'
+import { CharacterSkeleton } from '../skeleton'
 import type { Avatar } from '../../lib/client/model'
 import { defaultRegistrationAvatar, isRegistrationBase, registrationLayers } from '../../lib/client/registration-assets'
 import { shopCatalog } from '../../lib/shop-catalog'
@@ -42,7 +46,10 @@ function HatMark({ hat }: { hat: string }) {
   return <span className="buddy-hat">{hat === 'hat-star' ? '★' : hat.endsWith('2') ? '✦' : hat.endsWith('3') ? '☾' : '✿'}</span>
 }
 
-export function Character({ name, avatar, small = false, lobby = false }: { name: string; avatar: Avatar | null; small?: boolean; lobby?: boolean }) {
+// Avatar art already loaded in this visit, so moving between pages does not show the silhouette again.
+const loadedArt = new Set<string>()
+
+export function Character({ name, avatar, small = false, lobby = false, skeleton = false }: { name: string; avatar: Avatar | null; small?: boolean; lobby?: boolean; skeleton?: boolean }) {
   const frame = avatar?.frame === 'frame-sunset' ? '2' : avatar?.frame?.slice(-1) ?? '0'
   const base = isRegistrationBase(avatar?.base) ? avatar.base : defaultRegistrationAvatar.base
   const layers = registrationLayers(base, {
@@ -50,13 +57,20 @@ export function Character({ name, avatar, small = false, lobby = false }: { name
     bottom: avatar?.starterBottom ?? (base === defaultRegistrationAvatar.base ? defaultRegistrationAvatar.starterBottom : undefined),
     shoes: avatar?.starterShoes,
   })
+  const [artReady, setArtReady] = useState(() => !skeleton || layers.every(path => loadedArt.has(path)))
+  // The layers can change while loading, leaving only art that is already here and no event to wait for.
+  if (!artReady && layers.every(path => loadedArt.has(path))) setArtReady(true)
+  // A failed file counts as done, so the silhouette never stays forever.
+  function settle(path: string) { loadedArt.add(path); if (layers.every(item => loadedArt.has(item))) setArtReady(true) }
   return <div className={'character frame-' + frame + (small ? ' mini' : '') + (lobby ? ' lobby-character' : '')}>
     <div className="buddy buddy-registration" aria-hidden="true">
-      {avatar?.hat && <HatMark hat={avatar.hat} />}
+      {!artReady && <CharacterSkeleton />}
+      {artReady && avatar?.hat && <HatMark hat={avatar.hat} />}
       {layers.map(path => (
         // Layer these same-origin SVGs on their shared canvas.
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={path} src={path} alt="" width={1254} height={1254} draggable={false} />
+        <img key={path} src={path} alt="" width={1254} height={1254} draggable={false}
+          style={artReady ? undefined : { visibility: 'hidden' }} onLoad={() => settle(path)} onError={() => settle(path)} />
       ))}
     </div>
     {lobby ? <div className="lobby-character-label"><strong>{name}</strong><span aria-hidden="true" className="lobby-character-smile" /></div> : <strong>{name}</strong>}

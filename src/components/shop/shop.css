@@ -1,16 +1,21 @@
 /* Shop browse screen. Design size 1440 x 900; every box is placed in px on .shop-screen. */
 
-/* Full-width page behind the 1440 x 900 canvas. Same wall and floor as the lobby, so wide windows keep the same background and the canvas never scales. */
+/* Full-width page behind the 1440 x 900 canvas. The canvas never scales up; --page-fit in globals.css shrinks it on small windows. */
 .shop-page {
   position: relative;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--page-fit, 1));
   overflow-x: auto;
+  background: #fff3e0;
+}
+
+/* Continue the fitting room art (its colors at 60% over cream) past the canvas edges. */
+.shop-page-room {
   background:
-    linear-gradient(#e9c9a2, #e9c9a2) 0 638px / 100% 12px no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 42px, #cfa276 42px 44px) 0 646px / 100% calc(100% - 646px) no-repeat,
-    linear-gradient(rgb(226 185 142 / 60%), rgb(226 185 142 / 60%)) 0 648px / 100% calc(100% - 648px) no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 24px, #f8ddbc 24px 48px) 8px 0 / auto 648px repeat-x,
-    linear-gradient(rgb(252 231 204 / 80%), rgb(252 231 204 / 80%)) 0 0 / 100% 648px no-repeat,
+    linear-gradient(transparent 632.5px, #938071 0 635.5px, #f0dabe 0 648.5px, #938071 0 651.5px,
+      #f1d6b6 0 707px, #dfbe9a 0 709px, #f1d6b6 0 771px, #dfbe9a 0 773px, #f1d6b6 0 835px, #dfbe9a 0 837px, #f1d6b6 0) 0 0 / 100% 900px no-repeat,
+    linear-gradient(#f1d6b6, #f1d6b6) 0 900px / 100% 100% no-repeat,
+    repeating-linear-gradient(to left, #fdecd4 0 20px, #fff3e0 0 58px, #fdecd4 0 64px) left top / max(0px, 50% - 720px) 900px no-repeat,
+    repeating-linear-gradient(to right, #fff3e0 0 12px, #fdecd4 0 38px, #fff3e0 0 64px) right top / max(0px, 50% - 720px) 900px no-repeat,
     #fff3e0;
 }
 
@@ -181,6 +186,7 @@
   cursor: pointer;
 }
 .shop-card[aria-pressed="true"] { border: 2px solid var(--shop-brown); background: var(--shop-lyel); }
+.shop-card-loading { cursor: default; }
 .shop-card:disabled { cursor: default; }
 .shop-card-scene { border-radius: 16px; }
 .shop-card-art {

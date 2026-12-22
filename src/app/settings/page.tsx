@@ -6,6 +6,8 @@ import { Suspense, useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Character } from '../../components/entry/visuals'
 import Wardrobe from '../../components/space/wardrobe'
+import { SpaceSkeleton } from '../../components/space/space-skeleton'
+import { Skeleton } from '../../components/skeleton'
 import Scenes from '../../components/space/scenes'
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
 import { readOutfit, type Avatar, type Profile } from '../../lib/client/model'
@@ -50,6 +52,7 @@ function MySpace() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [avatar, setAvatar] = useState<Avatar>({})
   const [balance, setBalance] = useState<number | null>(null)
+  const [walletLoading, setWalletLoading] = useState(hasBackend)
   const [savedDetails, setSavedDetails] = useState(emptyDetails)
   const [details, setDetails] = useState(emptyDetails)
   const [ready, setReady] = useState(false)
@@ -80,6 +83,7 @@ function MySpace() {
       if (error && error.name !== 'AuthSessionMissingError') throw error
       if (!data.user) {
         loadDetails()
+        setWalletLoading(false)
         setReady(true)
         return
       }
@@ -93,13 +97,14 @@ function MySpace() {
       try { localStorage.removeItem('mingle-outfit') } catch {}
       const wallet = await api<{ balance: number }>('shop').catch(() => null)
       if (active && wallet) setBalance(wallet.balance)
+      if (active) setWalletLoading(false)
     }
 
-    void initialize().catch(problem => { if (active) setError(errorMessage(problem)) })
+    void initialize().catch(problem => { if (active) { setError(errorMessage(problem)); setWalletLoading(false) } })
     return () => { active = false }
   }, [])
 
-  if (!ready && !error) return <LoadingScreen label="กำลังเปิดพื้นที่ของฉัน…" />
+  const loading = !ready && !error
 
   async function perform(action: () => Promise<void | false>) {
     if (!ready || busy) return false
@@ -193,7 +198,7 @@ function MySpace() {
         <Link href="/settings" aria-current="page">{tab === 'wardrobe' ? 'พื้นที่ของฉัน' : 'ห้องเรา'}</Link>
       </nav>
       <Link href="/shop" className="space-wallet" aria-label={balance == null ? 'ยอดเหรียญ' : `ยอดเหรียญ ${balance}`}>
-        <span />{balance?.toLocaleString('th-TH') ?? '—'}
+        <i aria-hidden="true" />{balance?.toLocaleString('th-TH') ?? (walletLoading ? <Skeleton width={34} height={12} /> : '—')}
       </Link>
     </header>
     <main className={`space-content space-content-${tab}`}>
@@ -213,9 +218,11 @@ function MySpace() {
         </nav>
       </aside>
 
-      {tab === 'profile' && <section className="space-panel space-profile" aria-labelledby="space-profile-title">
+      {loading && <SpaceSkeleton tab={tab} />}
+      {!ready && error && <section className="space-panel space-load-error" role="alert"><p>{error}</p><button type="button" className="space-secondary-button" onClick={() => window.location.reload()}>ลองอีกครั้ง</button></section>}
+      {ready && tab === 'profile' && <section className="space-panel space-profile" aria-labelledby="space-profile-title">
         <h2 id="space-profile-title">โปรไฟล์เรา</h2>
-        <div className="space-portrait" aria-hidden="true"><Character name={alias} avatar={avatar} /></div>
+        <div className="space-portrait" aria-hidden="true"><Character skeleton name={alias} avatar={avatar} /></div>
         <form className="space-profile-form" onSubmit={saveProfile} aria-busy={!ready}>
           <label htmlFor="space-alias">ชื่อเล่น</label>
           <input id="space-alias" value={details.alias} required minLength={2} maxLength={20} disabled={editingDisabled}
@@ -239,17 +246,17 @@ function MySpace() {
         </form>
       </section>}
 
-      {tab === 'wardrobe' && <Wardrobe key={profile?.id ?? 'preview'} profileId={profile?.id}
+      {ready && tab === 'wardrobe' && <Wardrobe key={profile?.id ?? 'preview'} profileId={profile?.id}
         avatar={avatar} alias={alias} onSaveAvatar={saveAvatar} busy={editingDisabled}
         onEquipAvatar={next => {
           setAvatar(next)
           setProfile(current => current ? { ...current, avatar: next } : current)
         }} />}
-      {tab === 'scenes' && <div className="space-scene-state" inert={!ready} aria-busy={!ready}>
+      {ready && tab === 'scenes' && <div className="space-scene-state" inert={!ready} aria-busy={!ready}>
         <Scenes key={profile?.id ?? 'preview'} avatar={avatar} alias={alias} profileId={profile?.id} />
       </div>}
 
-      {tab === 'settings' && <section className="space-panel space-account" aria-labelledby="space-account-title">
+      {ready && tab === 'settings' && <section className="space-panel space-account" aria-labelledby="space-account-title">
         <h2 id="space-account-title">ตั้งค่า</h2>
         <p className="space-account-subtitle">บัญชี ความเป็นส่วนตัว และความช่วยเหลือ</p>
         <h3>บัญชี</h3>
@@ -259,6 +266,19 @@ function MySpace() {
             <span>เปลี่ยนรหัสผ่าน</span><span aria-hidden="true">›</span>
           </button>
         </div>
+        {profile && <>
+          <h3>การคุย</h3>
+          <div className="space-account-group">
+            <label className="space-account-switch">
+              <span>
+                <span id="space-ai-label">ใช้ AI ช่วยคิดการ์ดคำถาม</span>
+                <small id="space-ai-note">มีผลตั้งแต่ห้องถัดไป</small>
+              </span>
+              <input type="checkbox" role="switch" aria-labelledby="space-ai-label" aria-describedby="space-ai-note"
+                checked={profile.ai_enabled} disabled={busy} onChange={event => setAi(event.target.checked)} />
+            </label>
+          </div>
+        </>}
         <h3>ช่วยเหลือ</h3>
         <div className="space-account-group">
           <details className="space-help">
@@ -273,12 +293,7 @@ function MySpace() {
         </div>
       </section>}
 
-      {(notice || error) && <p className="space-feedback" role={error ? 'alert' : 'status'}>{error || notice}</p>}
+      {ready && (notice || error) && <p className="space-feedback" role={error ? 'alert' : 'status'}>{error || notice}</p>}
     </main>
-    {tab === 'settings' && profile && <section className="space-account-preferences" aria-label="การตั้งค่าการสนทนา">
-      <label><input type="checkbox" checked={profile.ai_enabled} disabled={busy}
-        onChange={event => setAi(event.target.checked)} /> ใช้ AI ช่วยคิดการ์ดคำถาม</label>
-      <p>การตั้งค่า AI มีผลตั้งแต่ห้องถัดไป</p>
-    </section>}
   </div>
 }

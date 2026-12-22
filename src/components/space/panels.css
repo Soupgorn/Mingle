@@ -1,5 +1,17 @@
 .my-space.my-space-wardrobe {
-  background: #f3d8b9 url('/assets/my-space/fitting-room.svg') center top / max(100%, 1000px) auto no-repeat;
+  /* The art stays at its 1440px design size so the podium sits under the avatar.
+     The side layers continue its wall, trim and floor on wider windows. */
+  --side: max(0px, 50% - 718px); /* 2px overlap hides the art's end stroke */
+  --room-base: linear-gradient(transparent 624.5px, #8e7661 0 627.5px, #ebcfaf 0 640.5px, #8e7661 0 643.5px,
+    #eccba6 0 703px, #dab38a 0 705px, #eccba6 0 771px, #dab38a 0 773px, #eccba6 0 839px, #dab38a 0 841px, #eccba6 0);
+  background:
+    var(--room-base) left top / var(--side) 900px no-repeat,
+    var(--room-base) right top / var(--side) 900px no-repeat,
+    repeating-linear-gradient(to left, #fae8d0 0 26px, #f8e1c4 0 52px, #fae8d0 0 64px) left top / var(--side) 900px no-repeat,
+    repeating-linear-gradient(to right, #f8e1c4 0 10px, #fae8d0 0 48px, #f8e1c4 0 64px) right top / var(--side) 900px no-repeat,
+    url('/assets/my-space/fitting-room.svg') center top / 1440px 900px no-repeat,
+    linear-gradient(#eccba6, #eccba6) 0 900px / 100% 100% no-repeat,
+    #f3d8b9;
 }
 
 .space-visual-wardrobe, .space-visual-scenes {
@@ -31,28 +43,32 @@
 }
 
 .space-avatar-wardrobe { left: 65.8%; top: 148px; }
-.space-avatar-scenes { left: 68.1%; top: 243px; }
+.space-avatar-scenes { left: 544.5px; top: 245px; width: 333px; }
 .space-avatar .lobby-character .buddy { width: 100%; height: var(--space-avatar-height); }
 .space-avatar-wardrobe { --space-avatar-height: 520px; }
 .space-avatar-scenes { --space-avatar-height: 500px; }
 .space-avatar .lobby-character-label { top: var(--space-label-top); left: calc(50% - 87px); }
 .space-avatar-wardrobe { --space-label-top: -51px; }
 .space-avatar-scenes { --space-label-top: -28px; }
+.space-avatar-scenes .lobby-character-label { left: calc(50% - 83px); }
+.space-avatar-scenes .lobby-character-label > strong { height: 45px; box-sizing: border-box; padding: 6px 16px; }
 .space-avatar .buddy-hat { font-size: 2rem; top: 24px; }
 .space-avatar .buddy-hat-art { top: 1.5%; }
 
 .space-own-name, .space-scene-preview {
   display: inline-block;
+  box-sizing: border-box;
   border: 1.5px solid #4b3427;
   border-radius: 999px;
-  padding: 7px 16px;
+  height: 37px;
+  padding: 6px 16px;
   color: #fff3e0;
   background: #4b3427;
   font: 600 15px/22px Mali, sans-serif;
 }
 
 .space-own-name { display: table; margin: 20px auto 0; }
-.space-scene-preview { position: absolute; top: 17px; right: 20px; color: #4b3427; background: #fffaf2; }
+.space-scene-preview { position: absolute; top: 17px; left: 594px; padding: 8px 16px; color: #4b3427; background: #fffaf2; font: 600 14px/20px Mali, sans-serif; }
 
 .space-collection {
   box-sizing: border-box;
@@ -80,7 +96,7 @@
 }
 
 .space-base { border: 0; padding: 0; margin: 0; }
-.space-base legend { font: 600 17px/24px Mali, sans-serif; margin: 0 0 16px; }
+.space-base legend { font: 600 18px/26px 'Chakra Petch', sans-serif; margin: 0 0 16px; }
 .space-base-choices { display: flex; flex-wrap: wrap; gap: 10px; }
 .space-base-choices label { position: relative; cursor: pointer; }
 
@@ -94,14 +110,16 @@
 .space-base-choices span {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 42px;
   border: 1.5px solid #ddcdb9;
   border-radius: 999px;
   padding: 8px 14px;
-  font: 500 14px/20px Mali, sans-serif;
+  font: 500 15px/22px Mali, sans-serif;
 }
 
-.space-base-choices input:checked + span { background: #fae0dc; border: 2px solid #e55251; }
+.space-base-choices input:checked + span { background: #f9deda; border: 2px solid #e55251; font-weight: 600; }
 .space-base-choices input:checked + span::before {
   content: "";
   width: 16px;
@@ -119,24 +137,29 @@
   border-radius: 14px;
   padding: 4px;
 }
+.space-categories { font: 500 14px/20px Mali, sans-serif; }
 
 .space-categories button {
   background: transparent;
   color: #4b3427;
   border: 0;
   border-radius: 10px;
-  padding: 8px 2px;
+  height: 36px;
+  min-height: 0;
+  padding: 8px 10px;
   font: 500 14px/20px Mali, sans-serif;
 }
 
-.space-categories button[aria-pressed="true"] { color: #fffaf2; background: #4b3427; }
+.space-categories button[aria-pressed="true"] { color: #fff3e0; background: #4b3427; font-weight: 600; }
 
-.space-item-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.space-item-grid { display: grid; grid-template-columns: repeat(3, 150px); gap: 12px; }
 .space-item {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+  box-sizing: border-box;
+  width: 150px;
   padding: 12px;
   border: 1.5px solid #ddcdb9;
   border-radius: 18px;
@@ -146,24 +169,26 @@
   font: 500 14px/20px Mali, sans-serif;
 }
 .space-item[aria-pressed="true"] { border: 2px solid #4b3427; background: #fff0b5; }
-.space-item strong { font-weight: 600; }
+.space-item strong { font: 600 15px/22px Mali, sans-serif; }
+.space-scene-card strong { font: 600 14px/20px Mali, sans-serif; }
 
 .space-item-art {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 100%;
-  height: 100px;
+  padding: 18px 0;
   background: #fffaf2;
   border-radius: 12px;
 }
 
-.space-item-art img { width: 74%; height: 78px; object-fit: contain; }
+.space-item-art img { width: 64px; height: 64px; object-fit: contain; }
 .space-item-status {
-  padding: 1px 8px;
-  border: 1px solid #4b3427;
+  padding: 2px 10px;
+  border: 1.2px solid #4b3427;
   border-radius: 999px;
   color: #4b3427;
-  font: 500 12px/17px Mali, sans-serif;
+  font: 600 12px/18px Mali, sans-serif;
 }
 
 .space-item:not(.space-scene-card)[aria-pressed="true"] .space-item-status,
@@ -187,34 +212,27 @@
 .space-scene-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .space-scene-store {
   display: grid;
+  box-sizing: border-box;
+  width: 150px;
+  height: 168px;
   align-content: center;
   justify-items: center;
   border: 1.5px dashed #ddcdb9;
   border-radius: 16px;
+  background: #fffaf2;
   color: #806b5a;
   text-align: center;
   text-decoration: none;
   font: 600 14px/20px Mali, sans-serif;
 }
-.space-scene-store span { font: 700 30px/36px 'Chakra Petch', sans-serif; }
-.space-scene-info { margin: 0; padding: 8px 12px; border-radius: 12px; background: #fff3e0; color: #806b5a; font: 400 14px/20px Mali, sans-serif; }
+.space-scene-store span { font: 700 28px/32px 'Chakra Petch', sans-serif; }
+.space-scene-info { margin: 0; padding: 8px 12px; border-radius: 12px; background: #fff3e0; color: #806b5a; font: 400 13px/20px Mali, sans-serif; }
 
-.space-wardrobe-extras {
-  grid-area: 2 / 2;
-  margin-top: 8px;
-  padding: 32px;
-  display: grid;
-  gap: 16px;
-  border: 2px solid #ddcdb9;
-  border-radius: 24px;
-  background: #fffaf2;
-}
-.space-extra-choices { display: flex; gap: 8px; }
-.space-extra-choices button, .space-wardrobe-extras > button { padding: 8px 14px; border: 1.5px solid #4b3427; border-radius: 12px; }
-.space-extra-choices button { color: #4b3427; background: #fff3e0; }
-.space-extra-choices button[aria-pressed="true"] { background: #fff0b5; }
+.space-avatar-skeleton { height: var(--space-avatar-height); }
+.space-name-skeleton { margin: 20px auto 0; }
+.space-skeleton-fill { flex: 1; }
 
-@media (max-width: 1150px) {
+@media (max-width: 1000px) {
   .space-collection { padding: 20px; }
   .space-item { padding: 8px; }
   .space-item-grid { gap: 8px; }

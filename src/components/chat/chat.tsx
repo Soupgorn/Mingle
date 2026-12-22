@@ -6,6 +6,7 @@ import { sharedIcebreakerQuestions } from '../../lib/icebreaker-presets'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Character, TopBar } from '../entry/visuals'
+import { LeaveDialog } from './leave-dialog'
 import { Moderation } from './moderation'
 import { api, browserClient, errorMessage, hasBackend, tabId } from '../../lib/client/supabase'
 import { previewAvatar, readOutfit, sceneDetails, scenes, type Card, type Message, type Room } from '../../lib/client/model'
@@ -34,6 +35,7 @@ export function Chat({ roomId }: { roomId: string }) {
   const [selectedCard, setSelectedCard] = useState<Card | null>(null)
   const [category, setCategory] = useState<'all' | 'chill' | 'get-to-know' | 'deep-talk'>('all')
   const [safetyOpen, setSafetyOpen] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const [balance, setBalance] = useState<number | null>(preview ? 1250 : null)
   const [loadingCards, setLoadingCards] = useState(false)
   const [busyCards, setBusyCards] = useState(false)
@@ -328,7 +330,7 @@ export function Chat({ roomId }: { roomId: string }) {
       <section className={'room-scene scene-' + room.location} aria-label={`ห้อง${stageScene?.name ?? 'สนทนา'}`}>
         <div className="room-info-card"><strong>{stageScene?.name ?? 'คาเฟ่'}</strong><span>{stageScene?.note ?? 'อยากรู้จัก'}</span></div>
         <div className="room-options"><span>คุยทั่วไป</span><span>♟ ♟<br />คุย 2 คน</span></div>
-        <button type="button" className="room-leave" disabled={endedOwn} onClick={() => { if (endedOwn) router.replace('/lobby'); else void leave() }}>{blocked ? 'กลับห้องรับรอง' : 'ขอตัวก่อนนะ'} <span aria-hidden="true">↗</span></button>
+        <button type="button" className="room-leave" disabled={endedOwn} onClick={() => { if (endedOwn) router.replace('/lobby'); else if (ended) void leave(); else setLeaving(true) }}>{blocked ? 'กลับห้องรับรอง' : 'ขอตัวก่อนนะ'} <span aria-hidden="true">↗</span></button>
         <div className="room-characters">
           <div className={'room-person room-partner ' + (otherAvatar?.base === 'female' ? 'avatar-female' : 'avatar-male')}><Character name={other} avatar={otherAvatar} /><span className="room-name-tag">{other}{afk && !ended ? ' · 💤' : ''}</span><span className="room-reaction">👋 สวัสดี!</span></div>
           <div className={'room-person room-mine ' + (mineAvatar?.base === 'female' ? 'avatar-female' : 'avatar-male')}><Character name={mine + ' (เรา)'} avatar={mineAvatar} /><span className="room-name-tag">{mine} (เรา)</span></div>
@@ -395,6 +397,7 @@ export function Chat({ roomId }: { roomId: string }) {
         </div>
       </section>
     </main>
+    {leaving && <LeaveDialog detail={`${other}จะรู้ว่าออกไปแล้ว ข้อความในห้องนี้จะไม่ถูกเก็บไว้`} onLeave={() => leave()} onClose={() => setLeaving(false)} />}
     {safetyOpen && <SafetyDialog alias={mine} avatar={mineAvatar} onAccept={() => void acknowledgeSafety()} onClose={() => { void leave() }} />}
   </div>
 }

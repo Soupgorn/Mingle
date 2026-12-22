@@ -7,7 +7,7 @@
   --space-border: #ddcdb9;
   --space-yellow: #fff0b5;
   --space-red: #e55251;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--page-fit, 1));
   padding: 16px 32px 32px;
   background: var(--space-cream);
   color: var(--space-brown);
@@ -56,7 +56,7 @@
   font-size: 15px;
   font-weight: 600;
 }
-.space-wallet span {
+.space-wallet i {
   width: 22px;
   height: 22px;
   background: url('/assets/scenes/lobby/balance-coin.svg') center / contain no-repeat;
@@ -93,11 +93,12 @@
 }
 .space-content-profile .space-sidebar { top: -9px; }
 .space-content-settings .space-sidebar { top: 26px; left: 36px; }
-.space-content-wardrobe .space-sidebar { top: -17px; left: -1px; }
+.space-content-wardrobe .space-sidebar { top: -16px; left: 0; }
+.space-content-wardrobe .space-side-heading { padding: 0; }
 .space-content-scenes .space-sidebar { top: 21px; }
 
 .space-side-heading { padding: 0 10px; }
-.space-side-heading a { display: block; color: var(--space-muted); font: 500 15px/22px Mali, sans-serif; text-decoration: none; }
+.space-side-heading a { display: block; color: var(--space-muted); font: 600 14px/22px Mali, sans-serif; text-decoration: none; }
 .space-side-heading h1 { margin: 3px 0 0; font: 700 28px/56px "Chakra Petch", sans-serif; }
 .space-side-menu {
   display: grid;
@@ -110,8 +111,9 @@
   border-radius: 24px;
   background: var(--space-paper);
 }
-.space-content-scenes .space-side-menu { margin-top: 6px; }
-.space-content-wardrobe .space-side-menu { margin-top: 22px; }
+.space-content-scenes .space-side-menu { margin-top: 0; }
+.space-content-scenes .space-side-heading h1 { margin-top: 6px; }
+.space-content-wardrobe .space-side-menu { margin-top: 21px; }
 .space-side-menu a {
   display: flex;
   align-items: center;
@@ -157,7 +159,8 @@
   border-radius: 24px;
   background: var(--space-paper);
 }
-.space-panel h2 { margin: 0; font: 700 34px/44px "Chakra Petch", sans-serif; }
+.space-panel h2 { margin: 0; font: 700 32px/44px "Chakra Petch", sans-serif; }
+.space-load-error { display: grid; place-content: center; justify-items: center; gap: 16px; min-height: 745px; }
 .space-profile { position: relative; min-height: 745px; padding: 22px 32px 34px; }
 .space-profile h2 { padding-right: 56px; text-align: center; }
 .space-portrait {
@@ -188,7 +191,7 @@
   border-radius: 14px;
   background: var(--space-cream);
   color: var(--space-brown);
-  font: inherit;
+  font: 400 16px/24px Mali, sans-serif;
 }
 .space-profile-interests { padding: 0; border: 0; margin: 25px 0 29px; }
 .space-profile-form .space-profile-interests legend { margin-bottom: 16px; }
@@ -198,14 +201,17 @@
   align-items: center;
   gap: 6px;
   align-self: start;
-  min-height: 40px;
-  padding: 6px 16px;
+  box-sizing: border-box;
+  height: 38px;
+  min-height: 0;
+  padding: 8px 14px;
   border: 1.5px solid var(--space-border);
   border-radius: 999px;
   background: transparent;
   color: var(--space-brown);
+  font: 500 15px/22px Mali, sans-serif;
 }
-.space-profile-interests button[aria-pressed="true"] { border: 2px solid var(--space-red); background: #fce5df; padding-inline: 15.5px; }
+.space-profile-interests button[aria-pressed="true"] { border: 2px solid var(--space-red); background: #f9deda; font-weight: 600; }
 .space-profile-interests button[aria-pressed="true"]::before {
   width: 16px;
   height: 16px;
@@ -225,10 +231,10 @@
   color: var(--space-brown);
   font: 600 16px/24px Mali, sans-serif;
 }
-.space-main-button { background: var(--space-brown); color: var(--space-soft); }
+.space-main-button { background: var(--space-brown); color: var(--space-cream); }
 
 .space-account { display: flex; flex-direction: column; min-height: 780px; padding: 32px; }
-.space-account-subtitle { margin: 0; color: var(--space-muted); line-height: 22px; }
+.space-account-subtitle { margin: 0; color: var(--space-muted); font: 400 14px/22px Mali, sans-serif; }
 .space-account h3 { margin: 14px 0; font: 600 18px/26px "Chakra Petch", sans-serif; }
 .space-account-group {
   display: grid;
@@ -248,9 +254,11 @@
   background: transparent;
   color: var(--space-brown);
   font-size: 15px;
+  line-height: 22px;
   text-decoration: none;
   text-align: left;
 }
+.space-account-group [aria-hidden="true"] { font: 400 14px/22px Mali, sans-serif; color: var(--space-muted); }
 .space-account-group > * + * { border-top: 1px solid var(--space-border); }
 .space-account-group > .space-help { display: block; }
 .space-help summary {
@@ -262,18 +270,43 @@
 }
 .space-help summary::-webkit-details-marker { display: none; }
 .space-help > a { display: block; padding-bottom: 10px; }
-.space-account-unset, .space-delete-button { color: var(--space-red); }
+.space-account-group > .space-account-switch { gap: 16px; padding-block: 4px; cursor: pointer; }
+.space-account-switch small { display: block; color: var(--space-muted); font: 400 13px/20px Mali, sans-serif; }
+.space-account-switch input {
+  appearance: none;
+  position: relative;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--space-brown);
+  border-radius: 999px;
+  background: var(--space-soft);
+  cursor: pointer;
+}
+.space-account-switch input::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--space-brown);
+  content: "";
+}
+.space-account-switch input:checked { background: var(--space-red); }
+.space-account-switch input:checked::before { background: var(--space-soft); transform: translateX(20px); }
+.space-account-switch input:focus-visible { outline: 3px solid #765318; outline-offset: 3px; }
+.space-account-switch:has(input:disabled), .space-account-switch input:disabled { cursor: default; }
+.space-account-switch input:disabled { opacity: .48; }
+@media (prefers-reduced-motion: no-preference) {
+  .space-account-switch input::before { transition: transform .15s ease; }
+}
+.space-account-unset { color: var(--space-red); font: 400 14px/22px Mali, sans-serif; }
+.space-delete-button { color: var(--space-red); }
 .space-account-actions { display: grid; gap: 14px; margin-top: auto; padding-top: 32px; }
 .space-delete-button { min-height: 22px; padding: 0; border: 0; background: transparent; font: 600 15px/22px Mali, sans-serif; }
-.space-account-preferences {
-  width: min(100%, 1052px);
-  margin: 36px auto 0;
-  padding: 20px 24px;
-  border: 1px solid var(--space-border);
-  border-radius: 16px;
-  background: var(--space-paper);
-}
-.space-account-preferences p { margin-bottom: 0; color: var(--space-muted); font-size: 14px; }
 .space-feedback {
   position: fixed;
   z-index: 4;

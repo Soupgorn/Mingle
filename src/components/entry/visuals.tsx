@@ -27,7 +27,7 @@ export function TopBar({ variant, balance, balanceLoading, balanceError, onRetry
       <span aria-disabled="true" title="เร็ว ๆ นี้">เพื่อน</span><Link href="/shop" aria-current={shop ? 'page' : undefined}>ร้านค้า</Link><Link href="/settings">ห้องเรา</Link>
     </nav>}
     {designed && <div className="lobby-balance-wrap">
-      <Link className="lobby-balance" href={shop ? '/topup' : '/shop'} aria-label={`ยอดเหรียญ ${balance ?? 'กำลังโหลด'} ไปที่ร้านค้า`}>
+      <Link className="lobby-balance" href="/topup" aria-label={`ยอดเหรียญ ${balance ?? 'กำลังโหลด'} ไปหน้าเติมเหรียญ`}>
         <span aria-hidden="true" className="balance-coin" />
         {balanceLoading && balance == null ? <span className="lobby-balance-skeleton" aria-hidden="true" />
           : <span>{balance?.toLocaleString('th-TH') ?? '—'}</span>}

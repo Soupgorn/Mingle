@@ -409,7 +409,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 /* Lobby, shop and My Space frames are 1440 x 900. Shrink (never enlarge) to fit smaller desktop windows.
    tan(atan2()) turns the length ratio into the plain number zoom needs. */
 @media (min-width: 1001px) {
-  .lobby-screen, .shop-page, .my-space, .chat-flow-page {
+  .lobby-screen, .shop-page, .my-space, .chat-flow-page, .fig-topup, .registration-room {
     --page-fit: min(1, tan(atan2(100vw, 1440px)), max(.7, tan(atan2(100vh, 900px))));
     zoom: var(--page-fit);
   }

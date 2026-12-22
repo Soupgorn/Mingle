@@ -1,5 +1,17 @@
 .my-space.my-space-wardrobe {
-  background: #f3d8b9 url('/assets/my-space/fitting-room.svg') center top / max(100%, 1000px) auto no-repeat;
+  /* The art stays at its 1440px design size so the podium sits under the avatar.
+     The side layers continue its wall, trim and floor on wider windows. */
+  --side: max(0px, 50% - 718px); /* 2px overlap hides the art's end stroke */
+  --room-base: linear-gradient(transparent 624.5px, #8e7661 0 627.5px, #ebcfaf 0 640.5px, #8e7661 0 643.5px,
+    #eccba6 0 703px, #dab38a 0 705px, #eccba6 0 771px, #dab38a 0 773px, #eccba6 0 839px, #dab38a 0 841px, #eccba6 0);
+  background:
+    var(--room-base) left top / var(--side) 900px no-repeat,
+    var(--room-base) right top / var(--side) 900px no-repeat,
+    repeating-linear-gradient(to left, #fae8d0 0 26px, #f8e1c4 0 52px, #fae8d0 0 64px) left top / var(--side) 900px no-repeat,
+    repeating-linear-gradient(to right, #f8e1c4 0 10px, #fae8d0 0 48px, #f8e1c4 0 64px) right top / var(--side) 900px no-repeat,
+    url('/assets/my-space/fitting-room.svg') center top / 1440px 900px no-repeat,
+    linear-gradient(#eccba6, #eccba6) 0 900px / 100% 100% no-repeat,
+    #f3d8b9;
 }
 
 .space-visual-wardrobe, .space-visual-scenes {
@@ -231,7 +243,7 @@
 .space-extra-choices button { color: #4b3427; background: #fff3e0; }
 .space-extra-choices button[aria-pressed="true"] { background: #fff0b5; }
 
-@media (max-width: 1150px) {
+@media (max-width: 1000px) {
   .space-collection { padding: 20px; }
   .space-item { padding: 8px; }
   .space-item-grid { gap: 8px; }

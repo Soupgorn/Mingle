@@ -14,6 +14,15 @@
   font: 500 16px/1.5 Mali, sans-serif;
 }
 
+/* The Figma frames are 1440 x 900. Shrink (never enlarge) to fit smaller desktop windows. */
+@media (min-width: 1001px) {
+  .my-space {
+    --space-fit: min(1, tan(atan2(100vw, 1440px)), max(.7, tan(atan2(100vh, 900px))));
+    zoom: var(--space-fit);
+    min-height: calc(100dvh / var(--space-fit));
+  }
+}
+
 .space-topbar {
   position: relative;
   z-index: 3;

@@ -409,7 +409,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 /* Lobby, shop and My Space frames are 1440 x 900. Shrink (never enlarge) to fit smaller desktop windows.
    tan(atan2()) turns the length ratio into the plain number zoom needs. */
 @media (min-width: 1001px) {
-  .lobby-screen, .shop-page, .my-space {
+  .lobby-screen, .shop-page, .my-space, .chat-flow-page {
     --page-fit: min(1, tan(atan2(100vw, 1440px)), max(.7, tan(atan2(100vh, 900px))));
     zoom: var(--page-fit);
   }
@@ -593,7 +593,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   --chat-yellow: #ffbf01;
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--page-fit, 1));
   overflow-x: auto;
   overflow-y: auto;
   color: var(--chat-brown);
@@ -620,12 +620,11 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-flow-page .lobby-balance { color: var(--chat-brown); border-color: var(--chat-border); }
 .chat-flow-stage { display: grid; grid-template-columns: minmax(0, 800fr) minmax(0, 552fr); gap: 24px; margin-top: 16px; min-height: 780px; }
 .matching-scene, .found-scene { position: relative; display: flex; align-items: end; justify-content: center; height: 780px; overflow: hidden; border: 2px solid var(--chat-brown); border-radius: 24px; background: var(--chat-soft); }
-.matching-cafe-art, .found-scene-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
-.matching-avatar { position: absolute; z-index: 1; left: 78.5%; transform: translateX(-50%); bottom: 30px; width: 300px; height: 450px; }
+.matching-cafe-art, .found-scene-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Same 2:3 box for both bodies: their art has equal margins, so they stand equally tall on one floor line (Figma frames 10 and 11). */
+.matching-avatar { position: absolute; z-index: 1; left: 78.5%; transform: translateX(-50%); bottom: 53px; width: 300px; height: 450px; }
 .matching-avatar > .character { position: relative; width: 100%; height: 100%; }
 .matching-avatar .buddy-registration { width: 300px; height: 450px; }
-.matching-avatar.avatar-female { bottom: 53px; width: 430px; height: 430px; }
-.matching-avatar.avatar-female .buddy-registration { width: 430px; height: 430px; }
 .matching-avatar .character > strong { position: absolute; z-index: 2; top: -25px; left: 50%; transform: translateX(-50%); }
 .empty-seat { position: absolute; z-index: 1; left: 23%; transform: translateX(-50%); bottom: 59px; display: grid; justify-items: center; gap: 28px; width: 200px; color: var(--chat-muted); font-size: 13px; }
 .empty-seat > strong { display: grid; place-items: center; width: 135px; height: 35px; border: 1px solid var(--chat-border); border-radius: 999px; background: var(--chat-soft); font-weight: 500; }
@@ -659,24 +658,22 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .matching-notice { margin-top: 10px; color: var(--chat-muted); text-align: center; }
 .matching-other-scenes { align-self: center; border: 0; color: var(--chat-muted); background: transparent; text-decoration: underline; }
 .found-scene { display: block; }
-.found-scene-art { background: url('/assets/chat/cafe-scene.svg') center / 100% 100% no-repeat; }
-.found-person { position: absolute; z-index: 1; bottom: 53px; }
-.found-peer { left: 26%; transform: translateX(-50%); bottom: 63px; width: 430px; height: 430px; }
-.found-mine { left: 77%; transform: translateX(-50%); width: 300px; height: 450px; }
-.found-peer .character, .found-mine .character { position: relative; width: 100%; height: 100%; }
-.found-peer .buddy-registration { width: 430px; height: 430px; }
-.found-mine .buddy-registration { width: 300px; height: 450px; }
-.found-person.avatar-male .buddy-registration { width: 300px; height: 450px; }
-.found-person.avatar-male.found-peer { bottom: 53px; }
-.found-person.avatar-female.found-mine { left: 77%; transform: translateX(-50%); bottom: 63px; width: 430px; height: 430px; }
-.found-person.avatar-female.found-mine .buddy-registration { width: 430px; height: 430px; }
+.found-scene-art { background: url('/assets/chat/cafe-scene.svg') center / cover no-repeat; }
+.found-person { position: absolute; z-index: 1; bottom: 53px; width: 300px; height: 450px; transform: translateX(-50%); }
+.found-peer { left: 29.4%; }
+.found-mine { left: 78%; }
+.found-person .character { position: relative; width: 100%; height: 100%; }
+.found-person .buddy-registration { width: 300px; height: 450px; }
 .found-person .character > strong { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
-.found-arrival { position: absolute; z-index: 2; left: 298px; top: 150px; padding: 14px 18px; border: 2px solid var(--chat-brown); border-radius: 20px; background: var(--chat-yellow); font: 600 22px/30px "Chakra Petch", Mali, sans-serif; }
+.found-arrival { position: absolute; z-index: 2; left: 50%; top: 150px; transform: translateX(-50%); white-space: nowrap; padding: 14px 18px; border: 2px solid var(--chat-brown); border-radius: 20px; background: var(--chat-yellow); font: 600 22px/30px "Chakra Petch", Mali, sans-serif; }
 .found-panel { padding: 40px 34px; }
 .found-panel h1 { margin-top: 14px; }
 .found-partner { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: center; margin-top: 28px; padding: 18px; border: 2px solid var(--chat-brown); border-radius: 20px; background: var(--chat-lyel); }
 .found-thumb { grid-row: span 2; display: grid; place-items: center; width: 72px; height: 72px; overflow: hidden; border: 1.5px solid var(--chat-brown); border-radius: 50%; background: var(--chat-cream); }
-.found-thumb .character .buddy { width: 52px; height: 64px; }
+/* Round thumbnails crop to the face; the text hats need a size of their own there or they cover it. */
+.found-thumb .character, .chat-thumb-wrap .character { position: relative; width: 100%; height: 100%; }
+.found-thumb .character .buddy { position: absolute; left: 50%; top: -3px; width: 130px; height: 195px; transform: translateX(-50%); }
+.found-thumb .buddy-hat { font-size: 22px; }
 .found-thumb .character > strong { display: none; }
 .found-partner > strong { font: 600 24px/30px "Chakra Petch", Mali, sans-serif; }
 .found-interest { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -700,7 +697,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .room-person.avatar-female { bottom: 82px; }
 .room-person.avatar-female .buddy-registration { width: 430px; height: 430px; }
 /* Square buddy boxes (430px) are wider in proportion than the 2:3 boxes the 36% rule is tuned for; use the shop's head ratio (24% wide, 36.7% from left). */
-.matching-avatar.avatar-female .buddy-hat-art, .found-peer .buddy-hat-art, .found-person.avatar-female.found-mine .buddy-hat-art, .room-person.avatar-female .buddy-hat-art { width: 24%; left: 36.7%; }
+.room-person.avatar-female .buddy-hat-art { width: 24%; left: 36.7%; }
 .room-person.avatar-male .buddy-registration { width: 300px; height: 450px; }
 .room-name-tag { position: absolute; z-index: 3; top: -28px; left: 50%; width: max-content; max-width: 220px; padding: 7px 16px; border-radius: 999px; color: var(--chat-soft); background: var(--chat-brown); transform: translateX(-50%); white-space: nowrap; }
 .room-partner .room-name-tag { border: 1.5px solid var(--chat-brown); color: var(--chat-brown); background: var(--chat-soft); }
@@ -736,7 +733,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-message-row { display: flex; align-items: end; gap: 8px; max-width: 100%; }
 .chat-message-row.mine { justify-content: end; }.chat-message-row.other { justify-content: start; }
 .chat-thumb-wrap { flex: 0 0 40px; width: 40px; height: 40px; overflow: hidden; border: 1.5px solid var(--chat-brown); border-radius: 50%; background: var(--chat-lyel); }
-.chat-thumb-wrap .character { width: 100%; height: 100%; overflow: hidden; }.chat-thumb-wrap .buddy { width: 40px; height: 56px; }.chat-thumb-wrap .character > strong { display: none; }
+.chat-thumb-wrap .buddy { position: absolute; left: 50%; top: -2px; width: 72px; height: 108px; transform: translateX(-50%); }.chat-thumb-wrap .buddy-hat { font-size: 12px; }.chat-thumb-wrap .character > strong { display: none; }
 .chat-bubble-wrap { display: grid; gap: 2px; max-width: min(82%, 330px); }
 .chat-bubble-wrap > small { color: var(--chat-muted); font: 400 12px/18px Mali, sans-serif; }
 .chat-message-bubble { padding: 10px 14px; border: 1.5px solid var(--chat-border); border-radius: 18px 18px 18px 6px; background: var(--chat-cream); overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -789,14 +786,15 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .safety-shield { flex: 0 0 48px; width: 48px; height: 56px; }
 .safety-accept { width: 260px; min-height: 58px; margin-top: 0; padding: 14px 30px 14px 40px; border: 0; border-radius: 999px; color: var(--chat-cream); background: var(--chat-brown); font: 600 20px/30px Mali, sans-serif; }
 .safety-floor { position: absolute; inset: auto 0 0; width: 100%; height: 56px; }
-@media (max-width: 1360px) {
+/* Above 1000px the page is zoomed to fit and always laid out at 1440px or wider, so these are for smaller windows only. */
+@media (max-width: 1000px) {
   .chat-flow-page > .chat-topbar, .chat-flow-stage { width: calc(100% - 40px); }
   .chat-flow-stage { grid-template-columns: minmax(0, 1.45fr) minmax(480px, 1fr); gap: 18px; }
   .chat-panel-conversation, .chat-panel-questions { padding-inline: 26px; }
   .chat-panel-tools { gap: 5px; }
   .chat-panel-heading h1 { font-size: 28px; }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1000px) {
   .chat-flow-stage { width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr); }
   .room-scene, .matching-scene, .found-scene { height: 620px; }
   .chat-panel, .matching-panel, .found-panel { height: 780px; }
@@ -836,7 +834,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .lobby-panel { margin-top: 0; }
 }
 
-@media (max-height: 870px) {
+@media (max-height: 870px) and (max-width: 1000px) {
   .matching-stage, .found-stage { min-height: 0; }
   .matching-scene, .found-scene, .matching-panel, .found-panel {
     height: max(610px, calc(100dvh - 104px));

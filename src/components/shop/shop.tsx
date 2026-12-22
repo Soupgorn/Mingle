@@ -192,7 +192,7 @@ export function Shop() {
     return null
   }
 
-  return <div className="shop-page"><main className="shop-screen">
+  return <div className={tab === 'scene' ? 'shop-page' : 'shop-page shop-page-room'}><main className="shop-screen">
     <TopBar variant="shop" balance={data?.balance ?? null} balanceLoading={loading} />
 
     {tab === 'scene' ? <>

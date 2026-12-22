@@ -406,6 +406,17 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   .conversation { min-height: 500px; }
 }
 
+/* Lobby, shop and My Space frames are 1440 x 900. Shrink (never enlarge) to fit smaller desktop windows.
+   tan(atan2()) turns the length ratio into the plain number zoom needs. */
+@media (min-width: 1001px) {
+  .lobby-screen, .shop-page, .my-space {
+    --page-fit: min(1, tan(atan2(100vw, 1440px)), max(.7, tan(atan2(100vh, 900px))));
+    zoom: var(--page-fit);
+  }
+  /* The zoomed lobby is always laid out at 1440px or wider, so keep the four scenes in one row. */
+  .lobby-panel .scene-choices { grid-template-columns: repeat(4, 1fr); }
+}
+
 /* Lobby frame 152:44. Scene illustration and avatar share the same stage. */
 .lobby-screen {
   --lobby-cream: #fff3e0;
@@ -417,7 +428,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
   --lobby-border: #ddcdb9;
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--page-fit, 1));
   color: var(--lobby-brown);
   background: var(--lobby-cream);
   font-family: Mali, "Noto Sans Thai", Tahoma, sans-serif;
@@ -568,7 +579,8 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .lobby-panel .error { color: #9b2d26; }
 .lobby-screen .standalone { color: var(--lobby-brown); background: var(--lobby-soft); border-color: var(--lobby-border); }
 .lobby-screen :focus-visible { outline: 3px solid #765318; outline-offset: 3px; }
-.lobby-footer { padding: 14px 37px; text-align: end; background: #f3dbc0; color: #4b3427; font: 500 13px/20px Mali, sans-serif; }
+/* Sits in the 32px bottom padding of .lobby-screen, so it adds no page height. */
+.lobby-footer { position: absolute; inset: auto 0 0; padding: 6px 37px; text-align: end; background: #f3dbc0; color: #4b3427; font: 500 13px/20px Mali, sans-serif; }
 .chat-flow-page {
   --chat-cream: #fff3e0;
   --chat-soft: #fffaf2;
@@ -799,7 +811,7 @@ legend small { font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: .77
 .chat-stage.scene-beach .scene-label::before { content: "ชายหาด · ผ่อนคลาย"; }
 .chat-stage.scene-library .scene-label::before { content: "ห้องสมุด · เงียบสงบ"; }
 .chat-stage.scene-rooftop .scene-label::before { content: "ดาดฟ้า · ชมแสงเมือง"; }
-@media (max-width: 1220px) {
+@media (max-width: 1000px) {
   .lobby-room-art { left: 0; background-size: min(100%, 801.25px) auto; background-position: center 300px; }
   .lobby-room-character { left: 51%; }
   .lobby-quest { left: 0; }

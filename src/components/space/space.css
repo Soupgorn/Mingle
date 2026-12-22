@@ -7,20 +7,11 @@
   --space-border: #ddcdb9;
   --space-yellow: #fff0b5;
   --space-red: #e55251;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--page-fit, 1));
   padding: 16px 32px 32px;
   background: var(--space-cream);
   color: var(--space-brown);
   font: 500 16px/1.5 Mali, sans-serif;
-}
-
-/* The Figma frames are 1440 x 900. Shrink (never enlarge) to fit smaller desktop windows. */
-@media (min-width: 1001px) {
-  .my-space {
-    --space-fit: min(1, tan(atan2(100vw, 1440px)), max(.7, tan(atan2(100vh, 900px))));
-    zoom: var(--space-fit);
-    min-height: calc(100dvh / var(--space-fit));
-  }
 }
 
 .space-topbar {

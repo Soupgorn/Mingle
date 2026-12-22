@@ -412,7 +412,7 @@ export function Lobby() {
     {error && <p role="alert" className="error">{error}</p>}
   </main></div>
 
-  return <><div className="lobby-screen"><TopBar variant="lobby" balance={balance} balanceLoading={balanceLoading} balanceError={balanceError} onRetryBalance={() => profile && loadBalance(profile.id)} /><main className="lobby-layout">
+  return <div className="lobby-screen"><TopBar variant="lobby" balance={balance} balanceLoading={balanceLoading} balanceError={balanceError} onRetryBalance={() => profile && loadBalance(profile.id)} /><main className="lobby-layout">
     <section className={'lobby-room scene-' + location} aria-label={`ห้อง${currentScene.name}`}>
       <div className="lobby-room-art" data-home-scene={homeScene} aria-hidden="true" />
       {(hasBackend ? profile !== null : outfit !== null) && (
@@ -488,5 +488,5 @@ export function Lobby() {
       </div>}
       {notice && <p role="status">{notice}</p>}{error && <p role="alert" className="error">{error}</p>}
     </section>
-  </main></div><footer className="lobby-footer"><Link href="/terms">ข้อกำหนดและความเป็นส่วนตัว</Link></footer></>
+  </main><footer className="lobby-footer"><Link href="/terms">ข้อกำหนดและความเป็นส่วนตัว</Link></footer></div>
 }
